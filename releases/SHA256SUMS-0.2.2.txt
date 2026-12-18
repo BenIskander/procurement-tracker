@@ -1,0 +1,3 @@
+5a5c0fa6b1bcbedb937d38ba569d700b8b5c579a0f38cdb15baf8d48ffc58094  procurement-tracker-0.2.2.zip
+4405095b37d6fb7194eb95c3116e193efcf392864477e8df21bb7f9504ff46c7  procurement-tracker-win64-py312-wheels.zip
+02dc821c94eceebf09fd1e1a71008980efcf39b4e39041373f914812eec4cc36  procurement-tracker-local-analysis-win64.zip

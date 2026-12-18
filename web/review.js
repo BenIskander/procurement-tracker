@@ -1,6 +1,8 @@
 const KINDS = [
   "Drawing",
   "Specification",
+  "Bidding manual",
+  "Procurement requirements",
   "Addendum",
   "Submittal",
   "Manufacturer data",
@@ -91,6 +93,10 @@ function citationButton(ctx, c, citations) {
     ctx.esc(c.title || c.documentId) +
     " · " +
     ctx.esc(c.revision || "") +
+    (c.sheetId ? " · Sheet " + ctx.esc(c.sheetId) : "") +
+    (c.sheetRevision && c.sheetRevision !== c.revision
+      ? " · Printed rev " + ctx.esc(c.sheetRevision)
+      : "") +
     " · p. " +
     ctx.esc(c.page) +
     "</button>"
@@ -231,6 +237,9 @@ export function openDocuments(ctx, itemId = "") {
             '</small></div><div class="rv-bar"><button data-view="' +
             E(d.id) +
             '">Read source</button>' +
+            '<button type="button" data-plan="' +
+            E(d.id) +
+            '">Plan reading</button>' +
             (item
               ? '<label><input type="checkbox" data-link="' +
                 E(d.id) +
@@ -256,6 +265,13 @@ export function openDocuments(ctx, itemId = "") {
   if (item) onClick('[data-do="review"]', () => openReview(ctx, itemId));
   onClick("[data-view]", (el) =>
     viewer(ctx, el.dataset.view, 1, "", () => openDocuments(ctx, itemId)),
+  );
+  onClick("[data-plan]", async (el) =>
+    (await import("./plan-reading.js")).openPlanReading(
+      ctx,
+      el.dataset.plan,
+      itemId,
+    ),
   );
   const change = async (el) => {
     try {
@@ -397,12 +413,17 @@ function reviewSource(ctx, citation, displayPage) {
     img.hidden = true;
     pane.querySelector(".rv-page-fallback").hidden = false;
   };
+  const sourceRegion =
+    pg.number === citation.page && Array.isArray(citation.bbox)
+      ? citation.bbox
+      : null;
   img.src =
-    "/api/page?" +
+    (sourceRegion ? "/api/region?" : "/api/page?") +
     new URLSearchParams({
       project: project(ctx).id,
       id: d.id,
       page: pg.number,
+      ...(sourceRegion ? { highlight: sourceRegion.join(",") } : {}),
     });
   by("#rvPage").onchange = (e) => {
     reviewSource(ctx, citation, Number(e.target.value));
@@ -461,7 +482,7 @@ export function openReview(ctx, itemId) {
       `<section class="rv-value"><h5>${label}</h5><p>${E(value || "No cited value")}</p>${cite(source)}</section>`;
     compare.innerHTML =
       (f
-        ? `<header><div class="rv-kicker">Comparison</div><h4>${E(f.key)}</h4><span class="rv-result ${palette(f.result)}">${E(f.result)}</span></header>${side("Required characteristic", f.required, f.requirementCitation)}${side("Submitted characteristic", f.submitted, f.productCitation)}${f.productModel ? `<small>${E(f.productModel)} · ${f.productSelected ? "Selected configuration" : "Outside selected evidence"}</small>` : ""}${f.sourceStatement ? "<small>Manufacturer statement</small>" : ""}<p>${E(f.explanation)}</p>${(f.relatedCitations || []).map(cite).join("")}${f.clarification ? `<section class="rv-question"><h5>Clarification needed</h5><p>${E(f.clarification)}</p></section>` : ""}${f.recheck ? `<button data-edit="${E(f.id)}" data-coll="requirements">Recheck cited evidence</button>` : ""}`
+        ? `<header><div class="rv-kicker">Comparison</div><h4>${E(f.key)}</h4>${f.planProposalId ? "<small>Submission phase · " + E(f.submissionPhase) + "</small>" : ""}<span class="rv-result ${palette(f.result)}">${E(f.result)}</span></header>${side("Required characteristic", f.required, f.requirementCitation)}${side("Submitted characteristic", f.submitted, f.productCitation)}${f.productModel ? `<small>${E(f.productModel)} · ${f.productSelected ? "Selected configuration" : "Outside selected evidence"}</small>` : ""}${f.sourceStatement ? "<small>Manufacturer statement</small>" : ""}<p>${E(f.explanation)}</p>${(f.relatedCitations || []).map(cite).join("")}${f.clarification ? `<section class="rv-question"><h5>Clarification needed</h5><p>${E(f.clarification)}</p></section>` : ""}${f.recheck ? `<button data-edit="${E(f.id)}" data-coll="requirements">Recheck cited evidence</button>` : ""}`
         : "<h4>Comparison</h4><p>No characteristic has been checked.</p>") +
       `<section class="rv-box"><h4>Reviewer decisions</h4>${decisions() || '<p class="rv-muted">No reviewer decision recorded.</p>'}${helperBtn("decision", "Record decision")}</section><details class="rv-box"><summary>Recorded evidence</summary><div class="rv-docs">${evidence || "No evidence recorded."}</div></details>${r.unresolved.length ? `<details class="rv-box"><summary>All clarifications (${r.unresolved.length})</summary><ul>${r.unresolved.map((s) => "<li>" + E(s) + "</li>").join("")}</ul></details>` : ""}`;
     onClick("[data-cite]", (el) => {
@@ -501,6 +522,18 @@ export function openReview(ctx, itemId) {
   changed(0);
 }
 function editEvidence(ctx, itemId, coll, v = {}) {
+  if (v.planProposalId) {
+    const source = project(ctx).documents.find(
+      (d) => d.id === v.citation.documentId,
+    );
+    if (
+      source?.planReading?.proposals?.some((p) => p.id === v.planProposalId)
+    ) {
+      return import("./plan-reading.js").then((m) =>
+        m.openPlanReading(ctx, v.citation.documentId, itemId, v.planProposalId),
+      );
+    }
+  }
   const p = project(ctx),
     item = findItem(ctx, itemId),
     E = ctx.esc,

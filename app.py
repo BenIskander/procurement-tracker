@@ -1,12 +1,13 @@
 """Launch Procurement Tracker on this computer's loopback interface."""
 import argparse
+import copy
 import hashlib
 import http.client
 import json
 import mimetypes
 import os
 import threading
-import traceback
+import time
 import webbrowser
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -20,7 +21,8 @@ ROOT = Path(__file__).resolve().parent
 RELEASE = (ROOT / "VERSION").read_text().strip()
 FORMAT = 1 if RELEASE == "0.1.0" else 2
 if FORMAT >= 2:
-    from tracker import review
+    from tracker import review, planreading, transcription
+    from tracker.local_model import ModelManager
 
 TEXT = {k for k, _ in reports.FIELDS} - {"id"}
 DATES = {"required", "submitted", "approved", "released", "promised", "delivered", "followup"}
@@ -89,6 +91,11 @@ class Application:
     def __init__(self, directory):
         self.store = Store(directory, FORMAT)
         self.lock = threading.RLock()
+        self.pdf_lock = threading.Lock()
+        self.jobs = {}
+        self.cancel_analysis = threading.Event()
+        self.model = ModelManager(Path(os.environ.get("PROCUREMENT_ANALYSIS_CACHE",
+            str(self.store.directory.parent / "analysis-cache"))))
         if not self.store.list():
             sample = json.loads((ROOT / "samples" / f"project-v{FORMAT}.json").read_text(encoding="utf-8"))
             if self.store.path(sample["id"]).exists():
@@ -99,6 +106,64 @@ class Application:
         view,today = project_view(project)
         return dict(projects=self.store.list(), storageIssues=self.store.issues, project=view, today=today, release=RELEASE)
 
+    def start_job(self, kind, work, project_id=None):
+        if any(j["status"] in ("queued", "running") for j in self.jobs.values()):
+            raise ValueError("Another local analysis or installation is running. Wait for it to finish.")
+        key = uid()
+        if kind == "plan-analysis":
+            self.cancel_analysis.clear()
+        job = dict(id=key, kind=kind, projectId=project_id, status="queued", message="Waiting for local processing.")
+        self.jobs[key] = job
+        def run():
+            started = time.monotonic()
+            job.update(status="running", message="Processing on this computer.")
+            try:
+                def progress(message):
+                    if kind == "plan-analysis" and self.cancel_analysis.is_set():
+                        raise ValueError("Local plan analysis was stopped.")
+                    job.update(message=str(message))
+                work(progress)
+                job.update(status="complete", message="Completed locally.")
+            except Exception as exc:
+                # The in-memory job carries a local message, with no source text in server logs.
+                job.update(status="failed", message=str(exc) if isinstance(exc, (ValueError, RuntimeError, OSError)) else "Local processing failed.")
+            finally:
+                job["elapsedSeconds"] = round(time.monotonic() - started, 3)
+        threading.Thread(target=run, daemon=True).start()
+        return dict(job)
+
+    def analyze_document(self, project_id, revision, document_id, ocr, use_model, progress=None):
+        with self.lock:
+            project = self.store.read(project_id)
+            document = by_id(project["documents"], document_id)
+            original = copy.deepcopy(document)
+        def model_proposal(image, context):
+            if self.cancel_analysis.is_set():
+                raise ValueError("Local plan analysis was stopped.")
+            # PDFium is idle while the native model works on the in-memory PNG.
+            self.pdf_lock.release()
+            try:
+                result = self.model.propose(image, context)
+                if self.cancel_analysis.is_set():
+                    raise ValueError("Local plan analysis was stopped.")
+                return result
+            finally:
+                self.pdf_lock.acquire()
+        model = model_proposal if use_model else None
+        if use_model:
+            self.model.start()
+        with self.pdf_lock:
+            analysis = planreading.analyze(document, project["documents"], ocr=ocr, model=model, progress=progress)
+        if use_model:
+            analysis.setdefault("metrics", {})["localModel"] = self.model.status().get("metrics", {})
+        document["planReading"] = analysis
+        with self.lock:
+            current = self.store.read(project_id)
+            if current["revision"] != revision or by_id(current["documents"], document_id)["data"] != original["data"]:
+                raise ValueError("This project changed during analysis. Your edits are saved. Run the analysis again.")
+            current["documents"][current["documents"].index(by_id(current["documents"], document_id))] = document
+            self.store.save(current)
+
     def post(self, op, payload):
         project = self.store.read(payload["projectId"])
         if op != "import-preview" and payload.get("revision") != project["revision"]:
@@ -107,7 +172,53 @@ class Application:
             return importing.preview(project,payload)
         if FORMAT >= 2:
             review.seed_basis(project)
-        if op == "project-new":
+        if op == "plan-analyze":
+            document_id = payload["documentId"]
+            by_id(project["documents"], document_id)
+            return self.start_job("plan-analysis", lambda progress: self.analyze_document(project["id"], project["revision"],
+                document_id, payload.get("ocr") is True, payload.get("useModel") is True, progress), project["id"])
+        if op == "model-install":
+            if not payload.get("existingDirectory") and payload.get("acceptDownload") is not True:
+                raise ValueError("Confirm the one-time model installation download.")
+            return self.start_job("model-install", lambda progress: self.model.install(existing_dir=payload.get("existingDirectory")))
+        if op == "model-start":
+            return self.start_job("model-start", lambda progress: self.model.start())
+        if op == "model-stop":
+            self.cancel_analysis.set()
+            self.model.stop()
+            return self.model.status()
+        if op == "model-clear":
+            if payload.get("confirm") is not True:
+                raise ValueError("Confirm removal of the local model cache.")
+            if any(j["status"] in ("queued", "running") for j in self.jobs.values()):
+                raise ValueError("Wait for current processing to finish before removing the model cache.")
+            self.model.clear_cache(confirm=True)
+            return self.model.status()
+        if op == "project-delete":
+            if payload.get("confirm") is not True:
+                raise ValueError("Confirm deletion of this project and its embedded source files.")
+            if any(j["status"] in ("queued", "running") for j in self.jobs.values()):
+                raise ValueError("Wait for current processing to finish before removing project data.")
+            self.store.path(project["id"]).unlink()
+            remaining = self.store.list()
+            if remaining:
+                return self.state(self.store.read(remaining[0]["id"]))
+            project = new_project("New project", version=FORMAT)
+        elif op == "analysis-clear":
+            if payload.get("confirm") is not True:
+                raise ValueError("Confirm removal of derived plan-reading proposals.")
+            for document in project["documents"]:
+                if payload.get("documentId") in (None, document["id"]):
+                    document.pop("planReading", None)
+            for requirement in project.get("requirements", []):
+                if requirement.get("citation", {}).get("sourceHash"):
+                    item = by_id(project["items"], requirement["itemId"])
+                    item.setdefault("reviewBasis", {})[requirement["id"]] = "analysis-cleared"
+        elif op in ("plan-identity", "plan-proposal"):
+            planreading.apply(project, op, payload)
+        elif op == "plan-transcription":
+            transcription.apply(project, payload)
+        elif op == "project-new":
             project = new_project(payload["name"],payload.get("number",""),payload.get("location",""),FORMAT)
         elif op == "restore":
             if payload.get("confirm") is not True:
@@ -145,6 +256,11 @@ class Application:
             importing.apply_import(project,payload)
         elif FORMAT >= 2:
             review.mutate(project,op,payload)
+            if op == "document-add":
+                document = project["documents"][-1]
+                if document["kind"] not in ("Submittal", "Manufacturer data", "Accepted deviation"):
+                    with self.pdf_lock:
+                        document["planReading"] = planreading.analyze(document, project["documents"])
         else:
             raise ValueError("Unknown operation.")
         # Compute before committing, so malformed edits cannot break the next launch.
@@ -154,7 +270,12 @@ class Application:
         return dict(projects=self.store.list(), storageIssues=self.store.issues, project=view, today=today, release=RELEASE)
 
     def get(self, route, query):
-        project = self.store.read(query.get("project") or self.store.list()[0]["id"])
+        if route == "/api/local-model":
+            return self.model.status()
+        if route == "/api/job":
+            return dict(by_id(list(self.jobs.values()), query["id"]))
+        with self.lock:
+            project = self.store.read(query.get("project") or self.store.list()[0]["id"])
         if route == "/api/state":
             return self.state(project)
         if route == "/api/file":
@@ -165,13 +286,27 @@ class Application:
         if route == "/api/page" and FORMAT >= 2:
             source = by_id(project["documents"], query["id"])
             number = int(query["page"])
-            return review.render_page(decode_file(source["data"]), number), "image/png", None, True
+            with self.pdf_lock:
+                png = review.render_page(decode_file(source["data"]), number)
+            return png, "image/png", None, True
+        if route == "/api/region" and FORMAT >= 2:
+            source = by_id(project["documents"], query["id"])
+            bbox = [float(v) for v in query["bbox"].split(",")] if query.get("bbox") else None
+            highlight = [float(v) for v in query["highlight"].split(",")] if query.get("highlight") else None
+            with self.pdf_lock:
+                png = planreading.get_region(source, int(query["page"]), bbox=bbox, highlight=highlight)
+            return png, "image/png", None, True
         if route != "/api/export":
             raise ValueError("Unknown endpoint.")
         kind = query["type"]
         stem = (project.get("number") or "project") + "-" + kind
         if kind == "backup":
             return json.dumps(project,ensure_ascii=False,indent=2).encode(),"application/json",stem+".json",False
+        if kind in ("plan", "plan-json"):
+            document = by_id(project["documents"], query["document"])
+            if kind == "plan-json":
+                return json.dumps(document.get("planReading", {}), ensure_ascii=False, indent=2).encode(), "application/json", stem+".json",False
+            return reports.plan_report(project, document), "application/pdf", stem+".pdf",False
         view,today = project_view(project)
         items = list(reports.filtered(view["items"],query))
         if kind in ("xlsx","csv"):
@@ -224,8 +359,12 @@ class Handler(BaseHTTPRequestHandler):
                 with self.server.app.lock:
                     result = self.server.app.post(url.path[5:],payload)
             elif url.path.startswith("/api/"):
-                with self.server.app.lock:
-                    result = self.server.app.get(url.path,{k:v[-1] for k,v in parse_qs(url.query).items()})
+                query = {k:v[-1] for k,v in parse_qs(url.query).items()}
+                if url.path in ("/api/job", "/api/local-model", "/api/page", "/api/region"):
+                    result = self.server.app.get(url.path, query)
+                else:
+                    with self.server.app.lock:
+                        result = self.server.app.get(url.path, query)
             else:
                 name = url.path.lstrip("/") or "index.html"
                 if "/" in name or "\\" in name or name.startswith(".") or not (ROOT/"web"/name).is_file():
@@ -242,9 +381,9 @@ class Handler(BaseHTTPRequestHandler):
             self.write(json.dumps({"error":str(exc)}).encode(),"application/json",409 if isinstance(exc,Conflict) else 400)
         except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):
             pass
-        except Exception:
-            traceback.print_exc()
-            self.write(b'{"error":"Operation failed. See the local server console for details."}',"application/json",500)
+        except Exception as exc:
+            print("Local operation failed (" + type(exc).__name__ + ").", flush=True)
+            self.write(b'{"error":"The local operation failed. No project change was committed."}',"application/json",500)
 
     def do_GET(self):
         self.handle_request()
@@ -299,6 +438,7 @@ def main():
         except KeyboardInterrupt:
             pass
         finally:
+            server.app.model.stop()
             server.app.store.lease.close()
 
 

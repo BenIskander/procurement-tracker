@@ -2,6 +2,9 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $root
 $candidates = @()
+if (Test-Path -LiteralPath '.runtime\python\python.exe') {
+    $candidates += (Resolve-Path -LiteralPath '.runtime\python\python.exe').Path
+}
 if (Test-Path -LiteralPath '.venv\Scripts\python.exe') {
     $candidates += (Resolve-Path -LiteralPath '.venv\Scripts\python.exe').Path
 }

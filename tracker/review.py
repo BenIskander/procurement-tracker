@@ -21,7 +21,7 @@ MATCH = "Matches the checked requirement"
 CONFLICT = "Conflicts with the requirement"
 MISSING = "Evidence missing"
 TECH = "Requires technical review"
-KINDS = ("Drawing", "Specification", "Addendum", "Submittal", "Manufacturer data",
+KINDS = ("Drawing", "Specification", "Bidding manual", "Procurement requirements", "Addendum", "Submittal", "Manufacturer data",
          "Clarification", "Accepted deviation")
 PRODUCT_KINDS = {"Submittal", "Manufacturer data", "Clarification"}
 OPERATORS = {"eq", "min", "max", "technical"}
@@ -105,8 +105,39 @@ def _citation(docs, raw):
     excerpt = _text(c.get("excerpt"))
     if not p or not excerpt or excerpt not in p["text"]:
         raise ValueError("The excerpt must occur verbatim on the selected indexed page.")
-    return {"documentId": d["id"], "title": d["title"], "revision": d["revision"],
-            "page": p["number"], "excerpt": excerpt, "method": p["method"]}
+    result = {"documentId": d["id"], "title": d["title"], "revision": d["revision"],
+              "page": p["number"], "excerpt": excerpt, "method": p["method"]}
+    if c.get("sourceHash"):
+        current_hash = d.get("sourceHash") or hashlib.sha256(base64.b64decode(d["data"])).hexdigest()
+        if c["sourceHash"] != current_hash:
+            raise ValueError("The cited source bytes changed. Recheck the source page.")
+        result["sourceHash"] = current_hash
+    if c.get("sheetId"):
+        result["sheetId"] = _text(c["sheetId"])
+    source_identity = next((p.get("identity", {}) for p in d.get("planReading", {}).get("pages", []) if p.get("number") == c.get("page")), {})
+    for key, identity_key in (("sheetRevision", "revision"), ("issueDate", "issueDate")):
+        if c.get(key):
+            if c[key] != source_identity.get(identity_key):
+                raise ValueError("The cited sheet identity changed. Recheck its confirmed revision.")
+            result[key] = _text(c[key])
+    if c.get("bbox") is not None:
+        bounds = c["bbox"]
+        if (not isinstance(bounds, list) or len(bounds) != 4
+                or any(type(v) not in (float, int) or not math.isfinite(v) for v in bounds)
+                or not (0 <= bounds[0] < bounds[2] and 0 <= bounds[1] < bounds[3])):
+            raise ValueError("The source region must be a valid PDF-point rectangle.")
+        identity_page = next((v for v in d.get("planReading", {}).get("pages", []) if v.get("number") == p["number"]), {})
+        if not identity_page.get("width") or not identity_page.get("height"):
+            raise ValueError("Analyze the source page before recording its highlighted region.")
+        if bounds[2] > identity_page["width"] or bounds[3] > identity_page["height"]:
+            raise ValueError("The source region is outside the saved page.")
+        result["bbox"] = bounds
+        regions = identity_page.get("regions", [])
+        supported_region = next((r for r in regions if r.get("method") == c.get("method")
+            and _norm(excerpt) in _norm(r.get("text", ""))), None)
+        if supported_region:
+            result["method"] = supported_region["method"]
+    return result
 
 
 def _ocr_paths():
@@ -292,7 +323,27 @@ def _fingerprint(project, item):
     config = [item.get(k) for k in ("model", "manufacturer", "options")]
     entries = [[r for r in project.get(k, []) if r["itemId"] == item["id"]]
                for k in ("requirements", "characteristics")]
-    return _digest([config, sorted((d["id"], d["revision"]) for d in docs.values()), entries])
+    hashed_sources = {r.get("citation", {}).get("documentId") for rows in entries for r in rows if r.get("citation", {}).get("sourceHash")}
+    source_versions = []
+    for d in docs.values():
+        source_hash = d.get("sourceHash")
+        if not source_hash and d["id"] in hashed_sources:
+            source_hash = hashlib.sha256(base64.b64decode(d["data"])).hexdigest()
+        source_versions.append((d["id"], d["revision"]) + ((source_hash,) if source_hash else ()))
+    source_versions.sort()
+    values = [config, source_versions, entries]
+    plan_checks = []
+    for rows in entries:
+        for entry in rows:
+            if entry.get("planProposalId"):
+                source = docs.get(entry["citation"]["documentId"], {})
+                analysis = source.get("planReading", {})
+                proposal = next((p for p in analysis.get("proposals", []) if p["id"] == entry["planProposalId"]), {})
+                plan_checks.append([entry["id"], proposal.get("status"), proposal.get("recheck"),
+                                    proposal.get("archived"), proposal.get("citation"), analysis.get("version"), analysis.get("modelUsed")])
+    if plan_checks:
+        values.append(plan_checks)
+    return _digest(values)
 
 
 def _basis(project, item):
@@ -343,9 +394,16 @@ def review_item(project, item):
         pc = product.get("citation") if product else None
         related = []
         new_basis = item.get("reviewBasis", {}).get(r["id"], basis) != basis
-        need_recheck = new_basis or not active
+        plan_recheck = False
+        if r.get("planProposalId"):
+            analysis = all_docs.get(r["citation"]["documentId"], {}).get("planReading", {})
+            plan = next((p for p in analysis.get("proposals", []) if p["id"] == r["planProposalId"]), {})
+            plan_recheck = not plan or plan.get("recheck") or plan.get("archived") or plan.get("status") != "accepted"
+        need_recheck = new_basis or not active or plan_recheck
         try:
-            if not active:
+            if plan_recheck:
+                result, reason = TECH, "The plan-reading source or extraction basis changed. Recheck the cited proposal before relying on this comparison."
+            elif not active:
                 result, reason = MISSING, "Requirement revision is no longer applicable. Recheck against the selected sources."
             else:
                 rc = _citation(docs, rc)
@@ -389,6 +447,9 @@ def review_item(project, item):
             d = all_docs.get(c.get("documentId"), {})
             return {**c, "title": d.get("title", "Unavailable source"), "revision": d.get("revision","")}
         findings.append({"id": r["id"], "key": key, "required": _show(r, True),
+                         "submissionPhase": r.get("submissionPhase", "unspecified"),
+                         "extractionUncertainty": r.get("uncertainty", []),
+                         "planProposalId": r.get("planProposalId"),
                          "submitted": _show(product), "result": result, "explanation": reason,
                          "clarification": question, "requirementCitation": enrich(rc),
                          "productCitation": enrich(pc), "relatedCitations": related,
@@ -414,7 +475,7 @@ def review_item(project, item):
             "unresolved": unresolved + [f["clarification"] for f in findings if f["clarification"]]}
 
 
-def mutate(project, op, payload):
+def mutate(project, op, payload, *, plan_authorized=False):
     """Validate inputs before mutation. Document revisions never overwrite source bytes."""
     docs = project.setdefault("documents", [])
     if op == "document-add":
@@ -427,6 +488,7 @@ def mutate(project, op, payload):
             raise ValueError("Choose a PDF up to 30 MiB.")
         pages = extract_pages(raw, payload.get("ocr") is True)
         doc = {"id": str(uuid4()), "title":title, "kind":kind, "revision":rev, "active":True,
+               "sourceHash": hashlib.sha256(raw).hexdigest(),
                "filename":_text(payload.get("filename")) or "document.pdf", "mime":"application/pdf",
                "data":payload["data"], "pages":pages}
         item = _find(project["items"], payload["itemId"], "item") if payload.get("itemId") else None
@@ -472,6 +534,11 @@ def mutate(project, op, payload):
     existing = _find(rows,v["id"],"evidence record") if v.get("id") else None
     if existing and existing["itemId"] != item["id"]:
         raise ValueError("Evidence belongs to another item.")
+    if existing and existing.get("planProposalId") and not plan_authorized:
+        source = next((d for d in docs if d["id"] == existing.get("citation", {}).get("documentId")), {})
+        owned = any(p["id"] == existing["planProposalId"] for p in source.get("planReading", {}).get("proposals", []))
+        if op != "evidence-delete" or owned:
+            raise ValueError("Review this requirement in Plan reading to preserve its source and correction history.")
     if op == "evidence-delete":
         if not existing:
             raise ValueError("Select the evidence to remove.")

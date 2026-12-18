@@ -1,0 +1,159 @@
+#planReading {
+  font: inherit;
+  color: var(--ink);
+}
+.planHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: start;
+  margin-bottom: 1rem;
+}
+.planHeader h3,
+.planWork h3 {
+  margin: 0 0 0.4rem;
+}
+.planHeader a {
+  margin-left: 0.4rem;
+}
+#planAnalyze {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 1rem;
+  background: #f2f5f8;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+#planAnalyze label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+#planProgress {
+  flex-basis: 100%;
+  display: block;
+  color: #31556f;
+  margin-top: 0.6rem;
+}
+.planIdentity {
+  padding: 0.75rem;
+  margin: 0.6rem 0;
+  background: #fafbfd;
+  border: 1px solid var(--line);
+}
+.planFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.8rem 0;
+}
+#planReading label {
+  display: block;
+  font-size: 12px;
+}
+#planReading input:not([type="checkbox"]),
+#planReading select,
+#planReading textarea {
+  width: 100%;
+  min-height: 35px;
+  margin-top: 0.25rem;
+  border: 1px solid #b9c8d3;
+  border-radius: 3px;
+  padding: 0.4rem 0.5rem;
+  background: white;
+}
+.planWork {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.9fr) minmax(300px, 1.5fr);
+  gap: 1rem;
+  margin: 1.2rem 0;
+  align-items: start;
+}
+.planWork > section {
+  min-width: 0;
+}
+.planProposal {
+  display: flex;
+  text-align: left;
+  width: 100%;
+  justify-content: space-between;
+  gap: 0.7rem;
+  border: 1px solid var(--line);
+  background: white;
+  padding: 0.7rem;
+  margin-bottom: 0.4rem;
+  border-radius: 3px;
+}
+.planProposal small {
+  display: block;
+  margin-top: 0.3rem;
+  color: #52687a;
+}
+.planProposal.selected {
+  background: #edf4ff;
+  border-color: #377cca;
+}
+.planState {
+  flex: none;
+  color: #566b7a;
+  font-size: 11px;
+}
+.planQuestion {
+  background: #fcf5e7;
+  border-left: 3px solid #ba9148;
+  padding: 0.6rem;
+}
+.planSource {
+  display: block;
+  width: 100%;
+  max-height: 650px;
+  object-fit: contain;
+  margin: 0.5rem 0;
+  border: 1px solid var(--line);
+}
+#planReading blockquote {
+  margin: 0.6rem 0;
+  padding: 0.7rem;
+  background: #fff9e8;
+  border-left: 3px solid #d1a245;
+}
+.planButtons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+#planReading pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f3f6f8;
+  padding: 0.7rem;
+  max-height: 210px;
+  overflow: auto;
+  font-size: 11px;
+}
+#modelInstall,
+#modelExisting {
+  border-bottom: 1px solid var(--line);
+  padding: 1rem 0;
+}
+#modelExisting input {
+  margin-bottom: 0.6rem;
+}
+#planError {
+  color: #a03528;
+}
+@media (max-width: 700px) {
+  .planWork,
+  .planFields {
+    grid-template-columns: 1fr;
+  }
+  .planHeader {
+    display: block;
+  }
+  .planProposal {
+    display: block;
+  }
+}
