@@ -9,7 +9,7 @@ const esc = (value) =>
       ],
   );
 let state,
-  page = "dashboard",
+  page = "log",
   filterOpen = false,
   mobileOpen = false,
   toastTimer;
@@ -92,106 +92,6 @@ const dateLabel = (value, opts) => {
         }),
       );
 };
-function drawing() {
-  const xyz = (x, y, z) =>
-    [61 + x * 2.05 + y * 0.95, 113 + x * 0.22 - y * 0.76 - z * 1.25]
-      .map((n) => n.toFixed(1))
-      .join(",");
-  const lines = [];
-  const path = (pts, style = "") =>
-    lines.push(
-      `<polyline points="${pts.map((p) => xyz(...p)).join(" ")}" ${style}/>`,
-    );
-  const bay = (x) => {
-    path([
-      [x, 0, 0],
-      [x, 0, 40],
-      [x, 23, 52],
-      [x, 46, 40],
-      [x, 46, 0],
-    ]);
-    path([
-      [x, 0, 38],
-      [x, 23, 50],
-      [x, 46, 38],
-    ]);
-  };
-  [0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88].forEach(bay);
-  [
-    [0, 0],
-    [0, 40],
-    [23, 52],
-    [46, 40],
-    [46, 0],
-    [0, 10],
-    [0, 27],
-    [0, 36],
-    [46, 36],
-  ].forEach(([y, z]) =>
-    path([
-      [0, y, z],
-      [88, y, z],
-    ]),
-  );
-  for (let y = 3; y < 46; y += 3) {
-    let z = 40 + 12 * (1 - Math.abs(y - 23) / 23);
-    path(
-      [
-        [0, y, z],
-        [88, y, z],
-      ],
-      'opacity=".54"',
-    );
-  }
-  for (let x = 0; x < 88; x += 8) {
-    path(
-      [
-        [x, 0, 27],
-        [x + 8, 0, 11],
-        [x + 8, 0, 27],
-        [x, 0, 11],
-      ],
-      'opacity=".63"',
-    );
-  }
-  path([
-    [0, 0, 27],
-    [0, 46, 27],
-    [0, 0, 39],
-    [0, 23, 28],
-    [0, 46, 39],
-  ]);
-  for (let y = 5; y < 46; y += 5)
-    path(
-      [
-        [0, y, 0],
-        [0, y, 26],
-      ],
-      'opacity=".75"',
-    );
-  path([
-    [-4, -4, 0],
-    [92, -4, 0],
-    [92, 50, 0],
-    [-4, 50, 0],
-    [-4, -4, 0],
-  ]);
-  path(
-    [
-      [-4, -10, 0],
-      [92, -10, 0],
-    ],
-    'stroke-dasharray="3 2"',
-  );
-  path(
-    [
-      [94, -3, 0],
-      [94, 52, 0],
-    ],
-    'stroke-dasharray="3 2"',
-  );
-  return `<svg class="drawing" aria-hidden="true" viewBox="8 21 314 128" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linejoin="round">${lines.join("")}</g><g fill="none" stroke="#c8d6d2" stroke-width=".55" opacity=".65"><path d="M19 89h26m-13-13v26m267-44h14m-7-7v14"/><circle cx="32" cy="89" r="4"/></g></svg>`;
-}
 function modal(title, html) {
   const d = $("#dialog");
   $("#modalTitle").textContent = title;
@@ -241,6 +141,7 @@ async function api(op, payload = {}) {
 }
 function accept(next) {
   state = next;
+  if (preferenceProject !== project().id) loadPreferences();
   try {
     localStorage.setItem("procurement-tracker:project", next.project.id);
   } catch {
@@ -298,18 +199,106 @@ const flagList = (i) =>
     .slice()
     .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
 const views = {
-  dashboard: ["Action board", "board"],
-  log: ["Procurement log", "log"],
-  reviews: ["Submittal reviews", "review"],
-  documents: ["Document library", "docs"],
-  reports: ["Reports & exports", "report"],
+  dashboard: ["Overview", "board"],
+  log: ["Procurement", "log"],
+  reviews: ["Submittal Review", "review"],
+  documents: ["Documents", "docs"],
+  reports: ["Reports", "report"],
+  settings: ["Settings", "settings"],
 };
+let selectedItem = "",
+  preferenceProject = "",
+  preferences,
+  selectedView = "";
+const registerColumns = {
+  status: "Timing status",
+  stage: "Stage",
+  required: "Required onsite",
+  forecast: "Forecast",
+  party: "Responsible party",
+  action: "Next action",
+  supplier: "Supplier",
+  trade: "Trade",
+  followup: "Follow-up",
+  promised: "Supplier promise",
+  review: "Product review",
+};
+const defaultColumns = [
+  "status",
+  "stage",
+  "required",
+  "forecast",
+  "party",
+  "action",
+];
+function loadPreferences() {
+  preferenceProject = project().id;
+  selectedItem = "";
+  selectedView = "";
+  resetFilters();
+  let saved;
+  try {
+    saved = JSON.parse(
+      localStorage.getItem(
+        "procurement-tracker:workspace:" + preferenceProject,
+      ) || "{}",
+    );
+  } catch {}
+  preferences = {
+    columns: Array.isArray(saved?.columns)
+      ? validColumns(saved.columns)
+      : [...defaultColumns],
+    views: Array.isArray(saved?.views)
+      ? saved.views.filter(
+          (v) =>
+            v &&
+            typeof v.name === "string" &&
+            Array.isArray(v.columns) &&
+            v.filters,
+        )
+      : [],
+  };
+  if (saved?.current) applyView(saved.current);
+}
+function validColumns(columns) {
+  return Object.keys(registerColumns).filter(
+    (k) => columns.includes(k) && (isReview() || k !== "review"),
+  );
+}
+function persistPreferences() {
+  try {
+    localStorage.setItem(
+      "procurement-tracker:workspace:" + preferenceProject,
+      JSON.stringify({ ...preferences, current: selectedView }),
+    );
+  } catch {
+    toast("This browser could not save the view preferences.");
+  }
+}
+function applyView(name) {
+  const view = preferences.views.find((v) => v.name === name);
+  resetFilters();
+  if (view) {
+    for (const k of Object.keys(filters))
+      filters[k] = typeof view.filters[k] === "string" ? view.filters[k] : "";
+    preferences.columns = validColumns(view.columns);
+    selectedView = view.name;
+  } else preferences.columns = [...defaultColumns];
+}
 function resetFilters() {
   for (const k of Object.keys(filters)) filters[k] = "";
   filterOpen = false;
+  selectedView = "";
+}
+function leaveSavedView() {
+  if (selectedView) {
+    selectedView = "";
+    persistPreferences();
+  }
 }
 function setPage(next) {
   page = next;
+  selectedItem = "";
   mobileOpen = false;
   close();
   history.replaceState(null, "", "#" + next);
@@ -321,19 +310,16 @@ function navLink(k, label, icon) {
   return `<button class="railLink ${page === k ? "active" : ""}" ${page === k ? 'aria-current="page"' : ""} data-action="${k}">${ic(icon)} ${esc(label)}</button>`;
 }
 function shell(body) {
-  const p = project();
-  return `<div class="shell"><aside class="rail ${mobileOpen ? "shown" : ""}" id="rail"><div class="brand"><span class="brandMark">${ic("mark")}</span><span>Procurement<br>Tracker</span></div><nav aria-label="Workspace navigation"><p class="railLabel">Workspace</p>${Object.entries(
+  const p = project(),
+    section = views[page][0];
+  return `<div class="shell"><aside class="rail ${mobileOpen ? "shown" : ""}" id="rail"><div class="brand"><span class="brandMark">${ic("mark")}</span><span>Procurement<br>Tracker</span></div><div class="railProject"><label for="projectSwitch">Project</label><select id="projectSwitch" aria-label="Switch project">${state.projects.map((x) => `<option value="${esc(x.id)}" ${x.id === p.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="__new">＋ New project…</option></select><small>${esc([p.number, p.location].filter(Boolean).join(" · "))}</small></div><nav aria-label="Workspace navigation">${Object.entries(
     views,
   )
     .filter(([k]) => isReview() || !["reviews", "documents"].includes(k))
     .map(([k, [label, icon]]) => navLink(k, label, icon))
     .join(
       "",
-    )}<p class="railLabel">Project tools</p>${navLink("settings", "Project settings", "settings")}${navLink("recovery", "Backup & restore", "archive")}</nav><div class="railFoot"><span class="led"></span> Local workspace · v${esc(state.release.replace(/^v/, ""))}</div></aside><div class="stage"><header class="topbar"><div class="crumb"><button class="btn mobileNav" data-action="menu" aria-label="Workspace navigation" aria-controls="rail" aria-expanded="${mobileOpen}">${ic("menu")}</button><span class="trail">Workspace</span><span class="trail" aria-hidden="true">/</span><label class="projectSwitch">${ic("project")}<select id="projectSwitch" aria-label="Switch project">${state.projects.map((x) => `<option value="${esc(x.id)}" ${x.id === p.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="__new">＋ New project…</option></select></label></div><span class="localStatus">${ic("save")} Saved locally</span></header><main class="content" id="main" tabindex="-1">${body}<footer class="projectFoot"><span>${esc(p.number || p.name)} &nbsp;/&nbsp; ${esc(views[page]?.[0] || "Project workspace")}</span><span>Procurement Tracker · Ben Iskander</span></footer></main></div></div>`;
-}
-function hero() {
-  const p = project();
-  return `<section class="hero"><div class="heroCopy"><div class="projectCode">${p.number ? `Project ${esc(p.number)}` : "Current project"}</div><h1>${esc(p.name)}</h1><div class="heroMeta">${p.location ? `<span>${ic("pin")}${esc(p.location)}</span>` : ""}<span>${ic("date")}${p.settings.asOf ? "Report date" : "Today"} · ${dateLabel(reportDate(), { year: "numeric" })}</span></div></div>${drawing()}</section>`;
+    )}</nav><div class="railFoot"><span class="led"></span> Local workspace · v${esc(state.release.replace(/^v/, ""))}</div></aside><div class="stage"><header class="topbar"><div class="crumb"><button class="btn mobileNav" data-action="menu" aria-label="Workspace navigation" aria-controls="rail" aria-expanded="${mobileOpen}">${ic("menu")}</button>${ic("project")}<span class="trail">${esc(p.name)}</span><span class="trail" aria-hidden="true">/</span><strong>${esc(section)}</strong></div><span class="localStatus">${ic("save")} Saved locally</span></header><main class="content" id="main" tabindex="-1">${body}</main></div></div>`;
 }
 function relevant(item, skipFlag = false) {
   for (const k of ["trade", "contractor", "supplier", "owner"])
@@ -399,7 +385,7 @@ function filterBar() {
 const importButton = () => btn("import", "Import log", "import", "primary");
 const addButton = () => btn("new-item", "Add item", "plus");
 function head(title, sub, buttons = "", single = true) {
-  return `<div class="pageHead ${single ? "single" : ""}"><div><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}</div><div class="buttons">${buttons}</div></div>`;
+  return `<div class="pageHead ${single ? "single" : ""}"><div><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ""}</div><div class="buttons">${buttons}</div></div>`;
 }
 function metrics() {
   const items = project().items.filter((i) => relevant(i, true));
@@ -491,7 +477,6 @@ function dataTable(mode) {
 }
 function dashboard() {
   return (
-    hero() +
     head(
       "What should I chase today?",
       `Procurement actions as of ${dateLabel(reportDate(), { year: "numeric" })}.`,
@@ -558,24 +543,101 @@ function docsPage() {
     `<section class="panel"><div class="tableWrap"><table><thead><tr>${["Document", "Discipline / type", "Revision", "Applicability", "Pages"].map((s) => `<th>${s}</th>`).join("")}</tr></thead><tbody>${docs.map((d) => `<tr><td><a class="itemLink" href="${esc(fileUrl(d.id))}#page=1" target="_blank" rel="noopener">${esc(d.title)}</a><span class="sub">${esc(d.filename)}</span></td><td>${esc(d.kind)}</td><td>${esc(d.revision || "—")}</td><td>${tag(d.active ? "match" : "missing", d.active ? "Active" : "Superseded / inactive")}</td><td>${d.pages?.length || 0}</td></tr>`).join("")}</tbody></table></div>${docs.length ? "" : '<div class="empty">Add a drawing, specification, or product submittal to begin.</div>'}</section>`
   );
 }
+function settingsPage() {
+  const p = project(),
+    settings = p.settings;
+  return (
+    head("Settings", p.name) +
+    `<div class="settingGrid"><article class="card"><div class="sectionIcon">${ic("settings")}</div><h3>Project & planning</h3><dl class="kv">${kv("Project number", p.number)}${kv("Duration basis", settings.mode + " days")}${kv("Due soon", settings.dueSoon + " calendar days")}${kv("Report date", reportDate())}</dl>${btn("project-edit", "Edit project settings", "settings")}</article><article class="card"><div class="sectionIcon">${ic("archive")}</div><h3>Storage & recovery</h3><p>Projects and original source files are stored locally. A backup includes the complete project.</p><p class="sub">Last saved · ${esc(p.savedAt || "Unavailable")}</p>${btn("recovery", "Backup & restore", "archive")}</article>${isReview() ? `<article class="card"><div class="sectionIcon">${ic("review")}</div><h3>Local review engine</h3><dl class="kv">${kv("Comparisons", "Deterministic text and numeric rules")}${kv("PDF extraction", "On-device page text")}${kv("OCR", "Opt in per PDF upload; requires local OCR tools.")}${kv("Generative model", "No model configured. This release runs without one.")}</dl></article>` : ""}<article class="card"><div class="sectionIcon">${ic("log")}</div><h3>Workspace preferences</h3><p>Saved views and visible columns are stored in this browser for this project.</p>${btn("log", "Open procurement", "log")}</article></div>`
+  );
+}
+function registerCell(key, i) {
+  const s = i.schedule || {};
+  switch (key) {
+    case "status":
+      return reasons(i);
+    case "required":
+    case "promised":
+    case "followup":
+      return `<span class="date">${dateLabel(i[key], { year: "numeric" })}</span>`;
+    case "forecast":
+      return `<span class="date">${dateLabel(s.forecast, { year: "numeric" })}</span>`;
+    case "party":
+      return `${esc(i.owner || i.contractor || "Unassigned")}${i.owner && i.contractor ? '<span class="sub">' + esc(i.contractor) + "</span>" : ""}`;
+    case "action":
+      return esc(i.nextAction || s.nextAction || "Set next action");
+    case "review":
+      return esc(i.review?.status || "Insufficient information");
+    default:
+      return esc(i[key] || "—");
+  }
+}
+function register() {
+  const items = activeList("log"),
+    cols = preferences.columns,
+    n = project().items.length;
+  const viewsSelect = `<label class="savedViewLabel">${ic("log")}<select id="savedView" aria-label="Saved views"><option value="">${Object.values(filters).some(Boolean) ? "Custom view" : "All procurement items"}</option>${preferences.views.map((v) => `<option value="${esc(v.name)}" ${v.name === selectedView ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</select></label>`;
+  return (
+    head(
+      "Procurement",
+      `${n} procurement items · ${project().settings.asOf ? "Report date" : "Today"} ${dateLabel(reportDate(), { year: "numeric" })}`,
+      btn("import", "Import", "import") +
+        btn("export", "Export", "report") +
+        btn("new-item", "Add item", "plus", "primary"),
+    ) +
+    metrics() +
+    `<div class="registerSplit ${selectedItem ? "hasSelection" : ""}"><section class="panel registerPanel" aria-label="Procurement register"><div class="viewToolbar">${viewsSelect}<div class="toolset">${btn("save-view", "Save view", "save")}${btn("columns", "Columns", "settings")}</div></div>${filterBar()}<div class="tableWrap registerScroll" tabindex="0" aria-label="Scrollable procurement register"><table><thead><tr><th scope="col">Procurement item</th>${cols.map((k) => `<th scope="col">${registerColumns[k]}</th>`).join("")}</tr></thead><tbody>${items.map((i) => `<tr data-item="${esc(i.id)}" class="${i.id === selectedItem ? "selected" : ""}"><td>${itemCell(i)}</td>${cols.map((k) => `<td>${registerCell(k, i)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${items.length ? "" : `<div class="empty"><strong>${n ? "No items match this view" : "Your procurement log is empty"}</strong>${n ? btn("clear-filters", "Clear filters", "") : btn("import", "Import a spreadsheet", "import")}</div>`}<footer class="tableFooter"><span>${items.length} of ${n} items</span><span>${esc(project().number || project().name)}</span></footer></section></div>`
+  );
+}
+function columnEditor() {
+  modal(
+    "Visible columns",
+    `<form id="columnForm"><p class="helpText">The procurement item always stays visible.</p><div class="prefChecks">${Object.entries(
+      registerColumns,
+    )
+      .filter(([k]) => isReview() || k !== "review")
+      .map(
+        ([k, v]) =>
+          `<label><input type="checkbox" name="column" value="${k}" ${preferences.columns.includes(k) ? "checked" : ""}> ${v}</label>`,
+      )
+      .join(
+        "",
+      )}</div><div class="formActions">${btn("close", "Cancel", "")}<button type="submit" class="btn primary">Apply columns</button></div></form>`,
+  );
+}
+function saveViewDialog() {
+  modal(
+    "Save procurement view",
+    `<form id="saveViewForm">${inputField("name", "View name", "text", "", true)}<p class="helpText">Save the active search, filters and columns for this project on this browser.</p><div class="formActions">${btn("close", "Cancel", "")}<button type="submit" class="btn primary">Save view</button></div></form>${selectedView ? "<hr>" + btn("delete-view", "Delete current saved view", "") : ""}`,
+  );
+}
 function render() {
+  const old = $("#app .tableWrap"),
+    top = old?.scrollTop || 0,
+    left = old?.scrollLeft || 0;
   const body =
     page === "dashboard"
       ? dashboard()
-      : page === "reports"
-        ? reports()
-        : page === "documents"
-          ? docsPage()
-          : head(
-              page === "log" ? "Procurement log" : "Submittal reviews",
-              page === "log"
-                ? `${project().items.length} items in ${project().name}.`
-                : "Compare the submitted configuration with its documented requirements.",
-              page === "log"
-                ? addButton() + importButton()
-                : btn("documents", "Document library", "docs"),
-            ) + dataTable(page);
+      : page === "log"
+        ? register()
+        : page === "settings"
+          ? settingsPage()
+          : page === "reports"
+            ? reports()
+            : page === "documents"
+              ? docsPage()
+              : head(
+                  "Submittal Review",
+                  "Select a procurement item to compare cited requirements and product evidence.",
+                  btn("documents", "Documents", "docs"),
+                ) + dataTable("reviews");
   $("#app").innerHTML = shell(body);
+  const table = $("#app .tableWrap");
+  if (table) {
+    table.scrollTop = top;
+    table.scrollLeft = left;
+  }
+  if (selectedItem) mountDrawer(false);
   document.title = `${views[page][0]} · Procurement Tracker`;
 }
 const itemFields = [
@@ -658,7 +720,7 @@ function editItem(id) {
       )}<datalist id="stageList">${["Pre-submittal", "Submitted", "Under review", "Approved", "Released", "Manufacturing", "In transit", "On hold", "Delivered"].map((v) => `<option>${v}</option>`).join("")}</datalist>${isReview() && docs.length ? section("Related source revisions", docs.map((d) => `<label class="check"><input type="checkbox" name="doc" value="${esc(d.id)}" ${(i.documentIds || []).includes(d.id) ? "checked" : ""}>${esc(d.title)} · ${esc(d.revision || "Unnumbered")}</label>`).join("")) : ""}<div class="formActions"><button type="button" class="btn" data-action="${id ? "back-item" : "close"}" data-id="${esc(id || "")}">Cancel</button><button class="btn primary" type="submit">Save item</button></div></form>`,
   );
 }
-function openItem(id) {
+function detailContent(id) {
   const i = project().items.find((x) => x.id === id);
   if (!i) return;
   const s = i.schedule || {},
@@ -674,25 +736,67 @@ function openItem(id) {
   const attachments = (project().attachments || []).filter((d) =>
     i.attachmentIds?.includes(d.id),
   );
-  modal(
-    "Procurement item",
-    `<div class="detailTop"><div><div class="projectCode" style="color:var(--muted)">${esc(i.identifier || "Item")} · ${esc(i.spec || "No specification section")}</div><h3>${esc(i.description)}</h3></div><div class="buttons"><button class="btn" data-action="edit-item" data-id="${esc(id)}">Edit item</button>${isReview() ? `<button class="btn primary" data-review="${esc(id)}">${ic("review")} Review submittal</button>` : ""}</div></div><div class="infoRow">${meta.map(([k, v]) => `<div><div class="metaLabel">${k}</div><strong>${dateLabel(v, { year: "numeric" })}</strong></div>`).join("")}</div><section class="detailSection"><h3>Next action</h3><dl class="kv">${kv("Action", i.nextAction || s.nextAction || "Set next action")}${kv("Responsible party", i.owner || i.contractor || "Unassigned")}${kv("Action due", s.actionDate)}${kv("Current stage", i.stage)}</dl>${flagList(
-      i,
+  return `<div class="detailTop"><div><div class="projectCode" style="color:var(--muted)">${esc(i.identifier || "Item")} · ${esc(i.spec || "No specification section")}</div><h3>${esc(i.description)}</h3></div><div class="buttons"><button class="btn" data-action="edit-item" data-id="${esc(id)}">Edit item</button>${isReview() ? `<button class="btn primary" data-review="${esc(id)}">${ic("review")} Review submittal</button>` : ""}</div></div><div class="infoRow">${meta.map(([k, v]) => `<div><div class="metaLabel">${k}</div><strong>${dateLabel(v, { year: "numeric" })}</strong></div>`).join("")}</div><section class="detailSection"><h3>Next action</h3><dl class="kv">${kv("Action", i.nextAction || s.nextAction || "Set next action")}${kv("Responsible party", i.owner || i.contractor || "Unassigned")}${kv("Action due", s.actionDate)}${kv("Current stage", i.stage)}</dl>${flagList(
+    i,
+  )
+    .map(
+      (f) =>
+        `<div class="flagLine">${tag(f.kind)} <span>${esc(f.reason)}</span></div>`,
     )
-      .map(
-        (f) =>
-          `<div class="flagLine">${tag(f.kind)} <span>${esc(f.reason)}</span></div>`,
-      )
-      .join(
-        "",
-      )}</section><section class="detailSection"><h3>Planning deadlines</h3><dl class="kv">${kv("Latest submission", s.latestSubmission)}${kv("Latest approval / purchase order", s.latestApproval)}${kv("Latest manufacturing release", s.latestRelease)}${kv("Latest shipment", s.latestShipment)}</dl><p class="helpText">Submission → review and approval → order release → manufacturing → shipping → onsite arrival. Durations use ${project().settings.mode === "working" ? "working" : "calendar"} days. These deadlines identify procurement risk. Critical-path impact requires project schedule review.</p>${s.missing?.length ? `<p class="helpText"><strong>Missing information</strong> · ${esc(s.missing.join(", "))}</p>` : ""}${s.forecastBasis ? `<p class="helpText">${esc(s.forecastBasis)}</p>` : ""}</section><section class="detailSection"><h3>Actual progress and allowances</h3><dl class="kv">${itemFields
-      .slice(2, 4)
-      .flatMap(([, fields]) => fields)
-      .map(([k, l]) => kv(l, String(i[k] ?? "")))
-      .join(
-        "",
-      )}</dl></section>${isReview() ? `<section class="detailSection"><h3>Product review</h3><dl class="kv">${kv("Submitted product", [i.manufacturer, i.model, i.options].filter(Boolean).join(" · "))}${kv("Checked characteristics", String(i.review?.findings?.length || 0))}${kv("Review status", i.review?.status || "Insufficient information")}</dl></section>` : ""}<section class="detailSection"><h3>Notes & attachments</h3><p class="detailsText">${esc(i.notes || "No field notes recorded.")}</p>${[...related, ...attachments].map((d) => `<a class="fileLink" href="${esc(fileUrl(d.id))}" target="_blank" rel="noopener">${esc(d.title || d.filename)}${d.revision ? " · " + esc(d.revision) : ""}</a>`).join("")}<form id="attachmentForm" data-id="${esc(id)}" class="buttons"><label>Attach a local file<input type="file" name="attachment" required></label><button type="submit" class="btn">Save attachment</button></form></section>`,
+    .join(
+      "",
+    )}</section><section class="detailSection"><h3>Planning deadlines</h3><dl class="kv">${kv("Latest submission", s.latestSubmission)}${kv("Latest approval / purchase order", s.latestApproval)}${kv("Latest manufacturing release", s.latestRelease)}${kv("Latest shipment", s.latestShipment)}</dl><p class="helpText">Submission → review and approval → order release → manufacturing → shipping → onsite arrival. Durations use ${project().settings.mode === "working" ? "working" : "calendar"} days. These deadlines identify procurement risk. Critical-path impact requires project schedule review.</p>${s.missing?.length ? `<p class="helpText"><strong>Missing information</strong> · ${esc(s.missing.join(", "))}</p>` : ""}${s.forecastBasis ? `<p class="helpText">${esc(s.forecastBasis)}</p>` : ""}</section><section class="detailSection"><h3>Actual progress and allowances</h3><dl class="kv">${itemFields
+    .slice(2, 4)
+    .flatMap(([, fields]) => fields)
+    .map(([k, l]) => kv(l, String(i[k] ?? "")))
+    .join(
+      "",
+    )}</dl></section>${isReview() ? `<section class="detailSection"><h3>Product review</h3><dl class="kv">${kv("Submitted product", [i.manufacturer, i.model, i.options].filter(Boolean).join(" · "))}${kv("Checked characteristics", String(i.review?.findings?.length || 0))}${kv("Review status", i.review?.status || "Insufficient information")}</dl>${(i.review?.findings || []).length ? `<details><summary>Checked findings (${i.review.findings.length})</summary><ul>${i.review.findings.map((f) => `<li>${esc(f.key)} · ${esc(f.result)}</li>`).join("")}</ul></details>` : ""}</section>` : ""}<section class="detailSection"><h3>Related documents</h3>${related.length ? related.map((d) => `<a class="fileLink" target="_blank" rel="noopener" href="${esc(fileUrl(d.id))}">${esc(d.title)} · ${esc(d.revision)}</a>`).join("") : '<p class="helpText">No source documents linked.</p>'}</section><section class="detailSection"><h3>Notes & attachments</h3><p class="detailsText">${esc(i.notes || "No field notes recorded.")}</p>${attachments.map((d) => `<a class="fileLink" href="${esc(fileUrl(d.id))}" target="_blank" rel="noopener">${esc(d.title || d.filename)}${d.revision ? " · " + esc(d.revision) : ""}</a>`).join("")}<form id="attachmentForm" data-id="${esc(id)}" class="buttons"><label>Attach a local file<input type="file" name="attachment" required></label><button type="submit" class="btn">Save attachment</button></form></section>`;
+}
+function updateSelectedRows() {
+  $$("tr[data-item]").forEach((row) =>
+    row.classList.toggle("selected", row.dataset.item === selectedItem),
   );
+}
+function closeItem(restoreFocus = true) {
+  const id = selectedItem;
+  selectedItem = "";
+  $("#itemDrawer")?.remove();
+  $(".registerSplit")?.classList.remove("hasSelection");
+  updateSelectedRows();
+  if (restoreFocus)
+    document
+      .querySelector(`button[data-item="${CSS.escape(id)}"]`)
+      ?.focus({ preventScroll: true });
+}
+function mountDrawer(focus) {
+  if (!project().items.some((i) => i.id === selectedItem)) {
+    closeItem(false);
+    return;
+  }
+  const anchor = $(".registerSplit") || $("#main");
+  let panel = $("#itemDrawer");
+  if (!panel) {
+    panel = document.createElement("aside");
+    panel.id = "itemDrawer";
+    panel.setAttribute("aria-label", "Procurement item detail");
+    anchor.append(panel);
+  }
+  if (anchor.matches(".registerSplit")) anchor.classList.add("hasSelection");
+  panel.innerHTML = `<div class="drawerTop"><span>Item details</span><button type="button" class="iconButton" data-action="close-item" aria-label="Close item details">×</button></div><div class="drawerBody">${detailContent(selectedItem)}</div>`;
+  updateSelectedRows();
+  if (focus) {
+    panel.scrollTop = 0;
+    panel
+      .querySelector("[data-action=close-item]")
+      .focus({ preventScroll: true });
+  }
+}
+function openItem(id) {
+  if (!id) return;
+  close();
+  selectedItem = id;
+  mountDrawer(true);
 }
 function projectForm(fresh = false) {
   const p = fresh ? {} : project(),
@@ -741,11 +845,35 @@ async function runAction(action, id) {
     case "close":
       close();
       return;
+    case "close-item":
+      closeItem();
+      return;
+    case "columns":
+      columnEditor();
+      return;
+    case "save-view":
+      saveViewDialog();
+      return;
+    case "delete-view":
+      preferences.views = preferences.views.filter(
+        (v) => v.name !== selectedView,
+      );
+      selectedView = "";
+      persistPreferences();
+      close();
+      render();
+      return;
+    case "export":
+      modal(
+        "Export procurement register",
+        `<p>${activeList("log").length} items match the current filters. Exports include the complete procurement fields.</p><div class="reportActions">${download("xlsx", "Excel log")}${download("csv", "CSV log")}${download("meeting", "Meeting report PDF")}</div>`,
+      );
+      return;
     case "menu":
       mobileOpen = !mobileOpen;
       render();
       return;
-    case "settings":
+    case "project-edit":
       projectForm();
       return;
     case "new-project":
@@ -775,6 +903,8 @@ async function runAction(action, id) {
       return;
     case "clear-filters":
       resetFilters();
+      persistPreferences();
+      closeItem(false);
       render();
       return;
     case "review-pdf": {
@@ -794,7 +924,7 @@ async function runAction(action, id) {
       await mutate("restore", { backup: restoreCandidate, confirm: true });
       restoreCandidate = null;
       resetFilters();
-      setPage("dashboard");
+      setPage("log");
       toast("Restored a new local project.");
       return;
   }
@@ -809,6 +939,8 @@ document.addEventListener("click", async (e) => {
     if (trigger?.matches("[data-flag]")) {
       filters.flag =
         filters.flag === trigger.dataset.flag ? "" : trigger.dataset.flag;
+      leaveSavedView();
+      closeItem(false);
       render();
       return;
     }
@@ -825,6 +957,8 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("input", (e) => {
   if (e.target.id !== "search") return;
   filters.q = e.target.value;
+  leaveSavedView();
+  closeItem(false);
   const start = e.target.selectionStart,
     end = e.target.selectionEnd;
   render();
@@ -834,6 +968,13 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", async (e) => {
   try {
+    if (e.target.id === "savedView") {
+      applyView(e.target.value);
+      persistPreferences();
+      closeItem(false);
+      render();
+      return;
+    }
     if (e.target.id === "projectSwitch") {
       if (e.target.value === "__new") {
         render();
@@ -844,9 +985,13 @@ document.addEventListener("change", async (e) => {
       }
     } else if (e.target.id === "flag") {
       filters.flag = e.target.value;
+      leaveSavedView();
+      closeItem(false);
       render();
     } else if (e.target.matches("[data-filter]")) {
       filters[e.target.dataset.filter] = e.target.value;
+      leaveSavedView();
+      closeItem(false);
       render();
     }
   } catch (err) {
@@ -857,7 +1002,14 @@ document.addEventListener("submit", async (e) => {
   const form = e.target,
     id = form.id;
   if (
-    !["itemEdit", "projectForm", "restoreRead", "attachmentForm"].includes(id)
+    ![
+      "itemEdit",
+      "projectForm",
+      "restoreRead",
+      "attachmentForm",
+      "columnForm",
+      "saveViewForm",
+    ].includes(id)
   )
     return;
   e.preventDefault();
@@ -866,6 +1018,32 @@ document.addEventListener("submit", async (e) => {
   if (button.disabled) return;
   button.disabled = true;
   try {
+    if (id === "columnForm") {
+      preferences.columns = validColumns(fd.getAll("column"));
+      selectedView = "";
+      persistPreferences();
+      close();
+      render();
+      return;
+    }
+    if (id === "saveViewForm") {
+      const name = String(fd.get("name")).trim();
+      if (!name) throw Error("Enter a view name.");
+      if (preferences.views.some((v) => v.name === name))
+        throw Error(
+          "A view with this name already exists. Choose another name.",
+        );
+      preferences.views.push({
+        name,
+        filters: { ...filters },
+        columns: [...preferences.columns],
+      });
+      selectedView = name;
+      persistPreferences();
+      close();
+      render();
+      return;
+    }
     if (id === "restoreRead") {
       const file = fd.get("backup");
       confirmRestore(JSON.parse(await file.text()));
@@ -931,13 +1109,19 @@ document.addEventListener("submit", async (e) => {
     close();
     if (fresh) {
       resetFilters();
-      setPage("dashboard");
+      setPage("log");
     }
     toast(fresh ? "Project created locally." : "Project settings saved.");
   } catch (err) {
     errorMessage(err);
   } finally {
     button.disabled = false;
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("#dialog").open && selectedItem) {
+    e.preventDefault();
+    closeItem();
   }
 });
 $("#closeModal").onclick = close;
@@ -968,7 +1152,7 @@ async function start() {
       Object.hasOwn(views, route) &&
       (isReview() || !["documents", "reviews"].includes(route))
         ? route
-        : "dashboard";
+        : "log";
     accept(state);
   } catch (err) {
     $("#app").innerHTML =
