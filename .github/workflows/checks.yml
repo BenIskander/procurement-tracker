@@ -28,15 +28,6 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Create an isolated Python environment
-        shell: pwsh
-        run: |
-          $venv = Join-Path $env:RUNNER_TEMP procurement-venv
-          python -m venv $venv
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          "$venv/Scripts" >> $env:GITHUB_PATH
-          "PYTHON=$venv/Scripts/python.exe" >> $env:GITHUB_ENV
-
       - name: Fetch and verify released fixtures and offline dependencies
         shell: pwsh
         run: |
@@ -59,16 +50,19 @@ jobs:
           }
           $kit = Join-Path $env:RUNNER_TEMP wheelhouse
           Expand-Archive -LiteralPath releases/procurement-tracker-win64-py312-wheels.zip -DestinationPath $kit
-          python -m pip --isolated --disable-pip-version-check install --no-cache-dir --no-index --only-binary=:all: --require-hashes --find-links "$kit/wheels" -r "$kit/requirements-win64-py312.txt"
+          # Start test servers with the native interpreter so their process handles own the project locks.
+          $interpreter = (Resolve-Path -LiteralPath (Join-Path $env:pythonLocation 'python.exe')).Path
+          "PYTHON=$interpreter" >> $env:GITHUB_ENV
+          & $interpreter -m pip --isolated --disable-pip-version-check install --force-reinstall --no-cache-dir --no-index --only-binary=:all: --require-hashes --find-links "$kit/wheels" -r "$kit/requirements-win64-py312.txt"
 
       - name: Check installed requirements
-        run: python -m pip check
+        run: '& $env:PYTHON -m pip check'
 
       - name: Run unit and independent HTTP tests
-        run: python -m unittest discover -s tests -p "*test*.py" -v
+        run: '& $env:PYTHON -m unittest discover -s tests -p "*test*.py" -v'
 
       - name: Verify both released applications and project migration
-        run: python tests/independent_release.py
+        run: '& $env:PYTHON tests/independent_release.py'
 
       - name: Check JavaScript syntax
         shell: pwsh

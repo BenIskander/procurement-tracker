@@ -540,7 +540,7 @@ function docsPage() {
       `${docs.length} source revisions in this project.`,
       btn("doc-workspace", "Manage documents", "docs", "primary"),
     ) +
-    `<section class="panel"><div class="tableWrap"><table><thead><tr>${["Document", "Discipline / type", "Revision", "Applicability", "Pages"].map((s) => `<th>${s}</th>`).join("")}</tr></thead><tbody>${docs.map((d) => `<tr><td><a class="itemLink" href="${esc(fileUrl(d.id))}#page=1" target="_blank" rel="noopener">${esc(d.title)}</a><span class="sub">${esc(d.filename)}</span></td><td>${esc(d.kind)}</td><td>${esc(d.revision || "—")}</td><td>${tag(d.active ? "match" : "missing", d.active ? "Active" : "Superseded / inactive")}</td><td>${d.pages?.length || 0}</td></tr>`).join("")}</tbody></table></div>${docs.length ? "" : '<div class="empty">Add a drawing, specification, or product submittal to begin.</div>'}</section>`
+    `<section class="panel"><div class="tableWrap"><table><thead><tr>${["Document", "Discipline / type", "Revision", "Applicability", "Pages"].map((s) => `<th>${s}</th>`).join("")}</tr></thead><tbody>${docs.map((d) => `<tr><td><a class="itemLink" href="${esc(fileUrl(d.id))}#page=1" target="_blank" rel="noopener">${esc(d.title)}</a><span class="sub">${esc(d.filename)}</span></td><td>${esc(d.kind)}</td><td>${esc(d.revision || "—")}</td><td>${tag(d.active ? "match" : "missing", d.active ? "Active" : "Superseded / inactive")}</td><td>${Array.isArray(d.pages) ? d.pages.length : 0}</td></tr>`).join("")}</tbody></table></div>${docs.length ? "" : '<div class="empty">Add a drawing, specification, or product submittal to begin.</div>'}</section>`
   );
 }
 function settingsPage() {
@@ -764,10 +764,12 @@ function closeItem(restoreFocus = true) {
   $("#itemDrawer")?.remove();
   $(".registerSplit")?.classList.remove("hasSelection");
   updateSelectedRows();
-  if (restoreFocus)
-    document
-      .querySelector(`button[data-item="${CSS.escape(id)}"]`)
-      ?.focus({ preventScroll: true });
+  if (restoreFocus) {
+    const origin =
+      document.querySelector(`button[data-item="${CSS.escape(id)}"]`) ||
+      $("#main");
+    origin?.focus({ preventScroll: true });
+  }
 }
 function mountDrawer(focus) {
   if (!project().items.some((i) => i.id === selectedItem)) {
@@ -825,7 +827,7 @@ function confirmRestore(data) {
   const p = data.project || data;
   modal(
     "Confirm project restore",
-    `<p>Restore <strong>${esc(p.name || "Unnamed project")}</strong> as a new local project?</p><p class="helpText">${p.items?.length || 0} procurement items · Format ${esc(p.version || "unknown")}. Your existing project stays available.</p><div class="formActions">${btn("recovery", "Choose another backup", "")}${btn("restore-confirm", "Restore project copy", "archive", "primary")}</div>`,
+    `<p>Restore <strong>${esc(p.name || "Unnamed project")}</strong> as a new local project?</p><p class="helpText">${Array.isArray(p.items) ? p.items.length : 0} procurement items · Format ${esc(p.version || "unknown")}. Your existing project stays available.</p><div class="formActions">${btn("recovery", "Choose another backup", "")}${btn("restore-confirm", "Restore project copy", "archive", "primary")}</div>`,
   );
 }
 async function fileBase64(file) {
@@ -1050,14 +1052,33 @@ document.addEventListener("submit", async (e) => {
       return;
     }
     if (id === "attachmentForm") {
-      const f = fd.get("attachment");
-      await mutate("attachment-add", {
-        itemId: form.dataset.id,
-        filename: f.name,
-        data: await fileBase64(f),
+      const source = project();
+      const itemId = form.dataset.id;
+      const file = fd.get("attachment");
+      // Reading a large file can outlive the selected project or drawer.
+      const identity = {
+        projectId: source.id,
+        revision: source.revision,
+        itemId,
+      };
+      const next = await api("attachment-add", {
+        ...identity,
+        filename: file.name,
+        data: await fileBase64(file),
       });
-      openItem(form.dataset.id);
-      toast("Attachment saved locally.");
+      if (
+        project().id === identity.projectId &&
+        project().revision <= next.project.revision
+      ) {
+        const focusAfterSave =
+          selectedItem === itemId && form.contains(document.activeElement);
+        accept(next);
+        if (focusAfterSave)
+          $("#itemDrawer [data-action=close-item]")?.focus({
+            preventScroll: true,
+          });
+      }
+      toast("Attachment saved to " + source.name + ".");
       return;
     }
     if (id === "itemEdit") {
@@ -1119,9 +1140,27 @@ document.addEventListener("submit", async (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !$("#dialog").open && selectedItem) {
+  const drawer = $("#itemDrawer");
+  if (!drawer || $("#dialog").open) return;
+  if (e.key === "Escape") {
     e.preventDefault();
     closeItem();
+    return;
+  }
+  if (e.key !== "Tab" || getComputedStyle(drawer).position !== "fixed") return;
+  const controls = $$(
+    "button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex='0']",
+    drawer,
+  ).filter((el) => el.getClientRects().length);
+  const first = controls[0],
+    last = controls.at(-1);
+  const outside = !drawer.contains(document.activeElement);
+  const atEnd = e.shiftKey
+    ? document.activeElement === first
+    : document.activeElement === last;
+  if (first && (outside || atEnd)) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
   }
 });
 $("#closeModal").onclick = close;

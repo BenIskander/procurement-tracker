@@ -92,7 +92,7 @@ function citationButton(ctx, c, citations) {
     " · " +
     ctx.esc(c.revision || "") +
     " · p. " +
-    Number(c.page) +
+    ctx.esc(c.page) +
     "</button>"
   );
 }
@@ -129,9 +129,9 @@ function viewer(
     '<div class="rv-bar">' +
       (back ? helperBtn("back", "← Back") : "") +
       '<a class="rv-link" target="_blank" rel="noopener" href="' +
-      source +
+      E(source) +
       '">Open PDF at page ' +
-      pg.number +
+      E(pg.number) +
       " ↗</a></div><h3>" +
       E(d.title) +
       "</h3><p>" +
@@ -145,13 +145,13 @@ function viewer(
         .map(
           (p) =>
             '<option value="' +
-            p.number +
+            E(p.number) +
             '" ' +
             (p.number === pg.number ? "selected" : "") +
             ">" +
-            p.number +
+            E(p.number) +
             " of " +
-            d.pages.length +
+            E(d.pages.length) +
             "</option>",
         )
         .join("") +
@@ -164,15 +164,15 @@ function viewer(
       "</h4><pre>" +
       indexText +
       "</pre></div><div><h4>Original page · " +
-      pg.number +
+      E(pg.number) +
       "</h4>" +
       '<img class="rv-original-page" alt="' +
       E(d.title + ", revision " + d.revision + ", page " + pg.number) +
       '"><p class="rv-page-fallback" hidden role="status">The page preview is unavailable. ' +
       '<a target="_blank" rel="noopener" href="' +
-      source +
+      E(source) +
       '">Open the original PDF at page ' +
-      pg.number +
+      E(pg.number) +
       "</a>.</p></div></div>",
   );
   const image = by(".rv-original-page");
@@ -225,7 +225,7 @@ export function openDocuments(ctx, itemId = "") {
             " · " +
             E(d.revision) +
             " · " +
-            d.pages.length +
+            E(d.pages.length) +
             " pages" +
             (unread ? " · " + unread + " unreadable" : "") +
             '</small></div><div class="rv-bar"><button data-view="' +
@@ -391,7 +391,7 @@ function reviewSource(ctx, citation, displayPage) {
         E(text.slice(ix + excerpt.length))
       : E(text || "No readable text on this page.");
   const src = link(ctx, d, pg.number);
-  pane.innerHTML = `<header class="rv-source-head"><div class="rv-kicker">Source document</div><h4>${E(d.title)}</h4><small>${E(d.kind)} · Rev ${E(d.revision)} · ${E(pg.method)}</small></header><div class="rv-controls"><label>Page <select id="rvPage">${d.pages.map((p) => `<option value="${p.number}" ${p.number === pg.number ? "selected" : ""}>${p.number} / ${d.pages.length}</option>`).join("")}</select></label><label>Zoom <select id="rvZoom"><option value="100">Fit width</option><option value="125">125%</option><option value="160">160%</option><option value="200">200%</option></select></label><a class="rv-link" href="${E(src)}" target="_blank" rel="noopener">Original PDF ↗</a></div><div class="rv-paper" tabindex="0" aria-label="Original PDF page"><img class="rv-original-page" alt="${E(d.title + ", revision " + d.revision + ", page " + pg.number)}"><p class="rv-page-fallback" hidden role="status">Page preview unavailable. <a href="${E(src)}" target="_blank" rel="noopener">Open the original PDF</a>.</p></div>${excerpt ? `<blockquote><span>Supporting excerpt</span>${E(excerpt)}</blockquote>` : ""}<details class="rv-index"><summary>Indexed page text</summary><pre>${highlighted}</pre></details>`;
+  pane.innerHTML = `<header class="rv-source-head"><div class="rv-kicker">Source document</div><h4>${E(d.title)}</h4><small>${E(d.kind)} · Rev ${E(d.revision)} · ${E(pg.method)}</small></header><div class="rv-controls"><label>Page <select id="rvPage">${d.pages.map((p) => `<option value="${E(p.number)}" ${p.number === pg.number ? "selected" : ""}>${E(p.number)} / ${E(d.pages.length)}</option>`).join("")}</select></label><label>Zoom <select id="rvZoom"><option value="100">Fit width</option><option value="125">125%</option><option value="160">160%</option><option value="200">200%</option></select></label><a class="rv-link" href="${E(src)}" target="_blank" rel="noopener">Original PDF ↗</a></div><div class="rv-paper" tabindex="0" aria-label="Original PDF page"><img class="rv-original-page" alt="${E(d.title + ", revision " + d.revision + ", page " + pg.number)}"><p class="rv-page-fallback" hidden role="status">Page preview unavailable. <a href="${E(src)}" target="_blank" rel="noopener">Open the original PDF</a>.</p></div>${excerpt ? `<blockquote><span>Supporting excerpt</span>${E(excerpt)}</blockquote>` : ""}<details class="rv-index"><summary>Indexed page text</summary><pre>${highlighted}</pre></details>`;
   const img = pane.querySelector("img");
   img.onerror = () => {
     img.hidden = true;
@@ -447,7 +447,7 @@ export function openReview(ctx, itemId) {
   show(
     ctx,
     "Submittal review",
-    `<header class="rv-title"><div><div class="rv-kicker">${E(item.identifier)} / ${E(item.spec || "Unassigned section")}</div><h3>${E(item.description)}</h3><small>${E([item.manufacturer, item.model, item.options].filter(Boolean).join(" · ") || "Submitted model unspecified")}</small></div><div><strong>${E(r.status)}</strong><small>${E(r.scope)}</small></div></header><div class="rv-bar rv-actions">${helperBtn("docs", "Applicable documents")}${helperBtn("req", "Add requirement")}${helperBtn("char", "Add product evidence")}<a class="rv-link" href="/api/export?${new URLSearchParams({ project: p.id, item: itemId, type: "review" })}">Export review PDF ↓</a></div><div class="rv-pane-jumps"><button data-pane="findings">Findings</button><button data-pane="source">Source</button><button data-pane="comparison">Comparison</button></div><div class="rv-workspace"><section class="rv-findings" id="rvFindings" tabindex="-1" aria-label="Findings"><h4>Findings <span>${r.findings.length}</span></h4><div class="rv-finding-list">${findingButtons || "<p>Add a cited requirement to start.</p>"}</div></section>${splitter("findings", "rvFindings")}<section class="rv-source" id="rvSource" tabindex="-1" aria-label="Source document"></section>${splitter("comparison", "rvComparison")}<section class="rv-comparison" id="rvComparison" tabindex="-1" aria-label="Selected comparison"></section></div>`,
+    `<header class="rv-title"><div><div class="rv-kicker">${E(item.identifier)} / ${E(item.spec || "Unassigned section")}</div><h3>${E(item.description)}</h3><small>${E([item.manufacturer, item.model, item.options].filter(Boolean).join(" · ") || "Submitted model unspecified")}</small></div><div><strong>${E(r.status)}</strong><small>${E(r.scope)}</small></div></header><div class="rv-bar rv-actions">${helperBtn("docs", "Applicable documents")}${helperBtn("req", "Add requirement")}${helperBtn("char", "Add product evidence")}<a class="rv-link" href="${E("/api/export?" + new URLSearchParams({ project: p.id, item: itemId, type: "review" }))}">Export review PDF ↓</a></div><div class="rv-pane-jumps"><button data-pane="findings">Findings</button><button data-pane="source">Source</button><button data-pane="comparison">Comparison</button></div><div class="rv-workspace"><section class="rv-findings" id="rvFindings" tabindex="-1" aria-label="Findings"><h4>Findings <span>${r.findings.length}</span></h4><div class="rv-finding-list">${findingButtons || "<p>Add a cited requirement to start.</p>"}</div></section>${splitter("findings", "rvFindings")}<section class="rv-source" id="rvSource" tabindex="-1" aria-label="Source document"></section>${splitter("comparison", "rvComparison")}<section class="rv-comparison" id="rvComparison" tabindex="-1" aria-label="Selected comparison"></section></div>`,
   );
   const compare = by(".rv-comparison"),
     container = by(".rv-workspace");
@@ -655,7 +655,7 @@ function editEvidence(ctx, itemId, coll, v = {}) {
       '<div class="rv-bar"><strong>Indexed text · ' +
       E(page.method) +
       '</strong><a target="_blank" rel="noopener" href="' +
-      link(ctx, d, page.number) +
+      E(link(ctx, d, page.number)) +
       '">Read PDF ↗</a></div><pre tabindex="0">' +
       E(page.text || "No indexed text. Choose a readable revision.") +
       "</pre>" +
@@ -675,7 +675,7 @@ function editEvidence(ctx, itemId, coll, v = {}) {
           "<option " +
           (pg.number === page ? "selected" : "") +
           ">" +
-          pg.number +
+          E(pg.number) +
           "</option>",
       )
       .join("");

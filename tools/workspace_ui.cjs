@@ -179,4 +179,71 @@ async function verifyWorkspace(browser, url, output) {
   }
 }
 
-module.exports={verifyWorkspace};
+async function verifyAttachmentAndFocus(page, url) {
+  const switcher=page.locator("#projectSwitch");
+  const restored=await switcher.inputValue();
+  const stateUrl=id=>url+"/api/state?project="+encodeURIComponent(id);
+  const state=await (await page.request.get(stateUrl(restored))).json();
+  const original=state.projects.find(p=>p.name==="Stone Run Test").id;
+  assert.notEqual(original,restored);
+  const restoredItem=state.project.items.find(i=>i.identifier==="AHU-01");
+  await switcher.selectOption(original);
+  await page.waitForFunction(id=>localStorage.getItem("procurement-tracker:project")===id,original);
+  const opener=page.getByRole("button",{name:"North annex air-handling unit",exact:true});
+  await opener.click();
+  assert.equal(await page.locator("#attachmentForm").getAttribute("data-id"),restoredItem.id);
+  // Hold the actual browser reader until after the selected project changes.
+  await page.evaluate(()=>{
+    const nativeRead=FileReader.prototype.readAsDataURL;
+    FileReader.prototype.readAsDataURL=function(file){
+      FileReader.prototype.readAsDataURL=nativeRead;
+      window.finishFixtureRead=()=>nativeRead.call(this,file);
+    };
+  });
+  const name="Stone Run original receiving note.txt";
+  const bytes=Buffer.from("Fictional field note for the original Stone Run project.");
+  await page.locator('#attachmentForm input[type="file"]').setInputFiles({name,mimeType:"text/plain",buffer:bytes});
+  await page.locator('#attachmentForm button[type="submit"]').click();
+  await page.waitForFunction(()=>typeof window.finishFixtureRead==="function");
+  await switcher.selectOption(restored);
+  await page.waitForFunction(id=>localStorage.getItem("procurement-tracker:project")===id,restored);
+  const [write]=await Promise.all([
+    page.waitForResponse(r=>r.url().endsWith("/api/attachment-add")),
+    page.evaluate(()=>window.finishFixtureRead())
+  ]);
+  assert.equal(write.status(),200);
+  assert.equal(write.request().postDataJSON().projectId,original);
+  const recorded=(await write.json()).project;
+  const attachment=recorded.attachments.find(f=>f.filename===name);
+  assert.ok(attachment && recorded.items.find(i=>i.id===restoredItem.id).attachmentIds.includes(attachment.id));
+  const saved=await page.request.get(url+"/api/file?"+new URLSearchParams({project:original,id:attachment.id}));
+  assert.deepEqual(await saved.body(),bytes);
+  const after=(await (await page.request.get(stateUrl(restored))).json()).project;
+  assert.deepEqual(after.attachments,state.project.attachments);
+  assert.equal(await switcher.inputValue(),restored);
+  assert.equal(await page.locator("#itemDrawer").count(),0);
+
+  await page.setViewportSize({width:390,height:844});
+  await opener.click();
+  const close=page.locator('#itemDrawer [data-action="close-item"]');
+  await close.focus();
+  const visiblyFocused=()=>page.waitForFunction(()=>{
+    const active=document.activeElement;
+    if (!active || !active.closest("#itemDrawer"))return false;
+    const box=active.getBoundingClientRect();
+    const x=Math.max(0,box.left)+Math.min(innerWidth-box.left,box.width)/2;
+    const y=Math.max(0,box.top)+Math.min(innerHeight-box.top,box.height)/2;
+    return box.width>0 && box.height>0 && active.contains(document.elementFromPoint(x,y));
+  },null,{timeout:3000});
+  await page.keyboard.press("Shift+Tab");
+  await visiblyFocused();
+  await page.keyboard.press("Tab");
+  await visiblyFocused();
+  assert.ok(await close.evaluate(el=>el===document.activeElement));
+  await page.keyboard.press("Escape");
+  await page.locator("#itemDrawer").waitFor({state:"hidden"});
+  assert.ok(await opener.evaluate(el=>el===document.activeElement));
+  console.log("PASS delayed attachment retained original project across restore switch; overlay keyboard wrap and Escape focus return");
+}
+
+module.exports={verifyWorkspace,verifyAttachmentAndFocus};

@@ -16,8 +16,8 @@ async function verify() {
   let browser, server;
   try {
     execFileSync(python, ["-m", "zipfile", "-e", path.join(root, "releases", name+".zip"), temp]);
-    server = spawn(python, ["app.py","--no-browser","--port","0","--data-dir",path.join(temp,"data")],
-      { cwd:path.join(temp,name), stdio:["ignore","pipe","inherit"], windowsHide:true });
+    server = spawn(python, [path.join(__dirname,"test_server.py"),"app.py","--no-browser","--port","0","--data-dir",path.join(temp,"data")],
+      { cwd:path.join(temp,name), stdio:["pipe","pipe","inherit"], windowsHide:true });
     const [line] = await once(createInterface({input:server.stdout}), "line");
     const url = line.match(/http:\/\/127\.0\.0\.1:\d+/)[0];
     browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_EXE || undefined});
@@ -38,7 +38,7 @@ async function verify() {
     await browser?.close();
     if (server && server.exitCode === null) {
       const closed = once(server,"close");
-      server.kill();
+      server.stdin.end();
       await closed;
     }
     if (path.dirname(path.resolve(temp)) === path.resolve(os.tmpdir()) && path.basename(temp).startsWith("tracker-release-")) {

@@ -7,15 +7,15 @@ const {spawn} = require("node:child_process");
 const {once} = require("node:events");
 const {createInterface} = require("node:readline");
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || "playwright");
-const {verifyWorkspace} = require("./workspace_ui.cjs");
+const {verifyWorkspace,verifyAttachmentAndFocus} = require("./workspace_ui.cjs");
 
 async function run() {
   const root = path.resolve(__dirname, "..");
   const temp = await fs.mkdtemp(path.join(os.tmpdir(),"procurement-ui-"));
   const output = path.join(root,"docs","screenshots","workspace");
   await fs.mkdir(output,{recursive:true});
-  const server = spawn(process.env.PYTHON || "python",["-B",path.join(root,"app.py"),"--port","0","--no-browser","--data-dir",temp],
-    {windowsHide:true,stdio:["ignore","pipe","inherit"]});
+  const server = spawn(process.env.PYTHON || "python",["-B",path.join(__dirname,"test_server.py"),path.join(root,"app.py"),"--port","0","--no-browser","--data-dir",temp],
+    {windowsHide:true,stdio:["pipe","pipe","inherit"]});
   const lines = createInterface({input:server.stdout});
   const [first] = await once(lines,"line");
   const url = first.match(/http:\/\/127\.0\.0\.1:\d+/)[0];
@@ -165,12 +165,14 @@ async function run() {
     await page.setViewportSize({width:1280,height:800});
     await click("log");
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
+    await verifyAttachmentAndFocus(page,url);
     assert.deepEqual(errors,[]);
     console.log("PASS: procurement, details, review, original PDF page 1 and page 2, XLSX worksheet/header, CSV reconciliation, manual note, backup, confirmed restore, laptop layout.");
   } finally {
     await browser?.close();
-    server.kill();
-    await once(server,"close");
+    const closed = once(server,"close");
+    server.stdin.end();
+    await closed;
     lines.close();
     if (path.dirname(path.resolve(temp))===path.resolve(os.tmpdir()) && path.basename(temp).startsWith("procurement-ui-"))
       await fs.rm(temp,{recursive:true,force:true});
