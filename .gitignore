@@ -1,0 +1,8 @@
+.venv/
+.local-data/
+.verify/
+__pycache__/
+*.py[cod]
+releases/*.zip
+*.log
+.DS_Store

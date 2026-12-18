@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#182e42" />
+    <title>Procurement Tracker</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='5' fill='%231d354b'/%3E%3Cpath d='M7 13l13-7 13 7-13 7zm0 6l13 7 13-7M7 25l13 7 13-7' stroke='%23f3e5bf' fill='none' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="app" aria-busy="true">
+      <p class="loading">Opening your project…</p>
+    </div>
+    <dialog id="dialog" aria-labelledby="modalTitle">
+      <div class="modalHead">
+        <h2 id="modalTitle"></h2>
+        <button class="iconButton" aria-label="Close dialog" id="closeModal">
+          ×
+        </button>
+      </div>
+      <div id="modalBody"></div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
