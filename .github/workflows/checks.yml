@@ -58,6 +58,22 @@ jobs:
       - name: Check installed requirements
         run: '& $env:PYTHON -m pip check'
 
+      - name: Install verified local English OCR for fictional fixtures
+        shell: pwsh
+        run: |
+          $manifest = Get-Content config/model-manifest.json -Raw | ConvertFrom-Json
+          $ocrFolder = Join-Path $env:RUNNER_TEMP plan-ocr
+          New-Item -ItemType Directory -Path $ocrFolder -Force | Out-Null
+          foreach ($artifact in $manifest.offlineExtras | Where-Object role -In 'ocr','language-data') {
+            $target = Join-Path $ocrFolder $artifact.filename
+            Invoke-WebRequest -Uri $artifact.url -OutFile $target -MaximumRetryCount 3
+            if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $artifact.sha256) {
+              throw "The local OCR artifact failed its pinned hash."
+            }
+          }
+          "PROCUREMENT_TESSERACT=$ocrFolder/tesseract.exe" >> $env:GITHUB_ENV
+          "TESSDATA_PREFIX=$ocrFolder" >> $env:GITHUB_ENV
+
       - name: Run unit and independent HTTP tests
         run: '& $env:PYTHON -m unittest discover -s tests -p "*test*.py" -v'
 
@@ -87,6 +103,12 @@ jobs:
 
       - name: Exercise the working interface
         run: node tools/verify_ui.cjs
+
+      - name: Exercise plan reading and source highlights
+        run: node tools/verify_plan_ui.cjs
+
+      - name: Verify application processing with Python outbound access denied
+        run: '& $env:PYTHON tools/verify_plan_privacy.py --output "$env:RUNNER_TEMP/plan-privacy.json"'
 
       - name: Exercise the v0.1.0 tracking archive
         run: node tools/verify_tracking.cjs

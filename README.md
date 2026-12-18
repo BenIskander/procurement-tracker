@@ -2,7 +2,7 @@
 
 A local construction procurement register and submittal review desk for superintendents, project managers and procurement coordinators. Work from the register to follow up with suppliers, then open a finding to read its requirement, product evidence and reviewer decision alongside the source page.
 
-**Current release v0.2.1** · Maintained by Ben Iskander · MIT license · [Download a release](https://github.com/BenIskander/procurement-tracker/releases)
+**Current release v0.2.2** · Maintained by Ben Iskander · MIT license · [Download a release](https://github.com/BenIskander/procurement-tracker/releases)
 
 ![The Alder Creek procurement register with filters, column controls and written timing statuses](docs/screenshots/workspace/register.png)
 
@@ -53,11 +53,23 @@ Requirements and product observations retain the original excerpt, document revi
 
 Catalog options need evidence of selection. Manufacturer statements remain attributed. Conflicting applicable requirements generate clarification questions. Accepted deviations remain attached as reviewer decisions alongside the original finding. A changed configuration or applicable revision marks prior checks for recheck. Only a user-entered procurement milestone records an approval, release or delivery.
 
-Text PDFs index locally. The optional **Suggest fields from excerpt** action parses a single explicit characteristic/value line into editable fields. The source excerpt remains available for checking. No model is required and no generative model is bundled. The proposal function in `web/review.js` is separate from the deterministic comparison code in `tracker/review.py`.
+Text PDFs index locally. The optional **Suggest fields from excerpt** action parses a single explicit characteristic/value line into editable fields. **Documents → Read requirements** adds a plan-reading register of explicit requirements, page identities, notes and unresolved references. Confirm ambiguous sheet identity, inspect the highlighted context crop and select an item before using a proposal as review evidence.
 
 Opening a citation shows its excerpt and a locally rendered image of the source page. The original PDF opens at that page from the viewer.
 
-For local scan OCR, install Tesseract with English language data. Put `tesseract` on PATH, or set `PROCUREMENT_TESSERACT` to its executable and `TESSDATA_PREFIX` to the language-data directory. Select OCR when adding an image-only PDF. The application labels OCR text for verification. Unreadable pages remain unresolved. Mixed text-and-image pages use their text layer. Inspect the original page for image-only notes and dimensions.
+Local OCR is available through the optional analysis setup, or through an existing Tesseract installation with English data. Put `tesseract` on PATH, or set `PROCUREMENT_TESSERACT` and `TESSDATA_PREFIX`. In Plan reading, select OCR to inspect scanned sheets and uncovered raster text on mixed pages. OCR proposals retain their method and uncertainty. Native text remains the preferred evidence for overlapping regions.
+
+## Plan reading and private local analysis
+
+The versioned [plan-reading skill](skills/plan-reading/SKILL.md) documents the workflow and evidence contract. It preserves printed sheet identifiers separately from PDF pages, original values, operating conditions, source regions and reviewer corrections. Submission requirements retain their bid-time, construction or closeout phase. Source or extraction-basis changes trigger recheck.
+
+Use **Settings → Set up private local analysis** for a one-time download of Qwen3-VL-2B-Instruct, its vision projector, the pinned local runtime and English OCR. You can also select an existing verified artifact directory. The source application works with native text and supported comparisons before model setup. After installation, the model sees only local image regions and proposes structured records. Code validates their excerpts and supported values before they can become review evidence.
+
+The **Windows x64 offline analysis ZIP** includes the application, embedded Python, all Python dependencies, both model components, the CPU inference runtime, English OCR and component notices. Extract the full ZIP and open **Start Offline.cmd**. Its first launch verifies all files and copies the included analysis assets locally. The included signed Microsoft C++ runtime installer can require administrator credentials on a clean Windows installation. [Installation options and model provenance](docs/LOCAL-MODEL.md)
+
+Document processing uses the device's installed files. The inference service listens only on loopback, uses an ephemeral access key and writes no document prompts or outputs to logs. The application includes no cloud telemetry or crash uploader. Settings provides confirmed controls to remove a project and its embedded documents, stop inference, or remove installed model caches. Plan reading can clear derived proposals. Accepted evidence remains in the project for recheck.
+
+The supported automated scope is explicit text, schedules and bounded image proposals. Symbols retain their project legend context. Geometric measurements, engineering calculations, general drawing interpretation and product acceptance require authorized review. [Measured extraction, highlights and offline verification](docs/PLAN-READING-VERIFICATION.md)
 
 ## Storage and recovery
 
@@ -73,6 +85,7 @@ For an upgrade, download the v0.1 project backup, open v0.2, then restore the ba
 - [Item detail panel](docs/screenshots/workspace/item-panel.png) and [submittal comparison workspace](docs/screenshots/workspace/review.png)
 - [Sample spreadsheet and source documents](samples/)
 - [Interface verification](docs/INTERFACE-VERIFICATION.md) and [baseline verification](docs/VERIFICATION.md)
+- [Plan-reading demonstration](docs/PLAN-READING-DEMO.md) and [fictional drawing corpus](samples/plan-reading/README.md)
 - [Scope and future releases](ROADMAP.md)
 - [Integration contract](CONTRACT.md)
 - [Release notes](CHANGELOG.md), [release packages](https://github.com/BenIskander/procurement-tracker/releases) and [license notices](THIRD-PARTY.md)

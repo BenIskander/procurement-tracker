@@ -2,6 +2,7 @@
 import csv
 import io
 import re
+from datetime import date
 from xml.sax.saxutils import escape
 
 from openpyxl import Workbook
@@ -175,7 +176,10 @@ def report(project, items, filters, today, kind, selected=None):
             if not c:
                 return "No citation"
             d = docs.get(c.get("documentId"),{})
-            return f"{d.get('title','Missing source')} · Rev {d.get('revision','?')} · p. {c.get('page','?')} · {c.get('method','')}\n{c.get('excerpt','')}"
+            sheet = (" · Sheet " + str(c["sheetId"])) if c.get("sheetId") else ""
+            if c.get("sheetRevision") and c["sheetRevision"] != c.get("revision"):
+                sheet += " · Printed rev " + str(c["sheetRevision"])
+            return f"{d.get('title','Missing source')} · Rev {d.get('revision','?')}{sheet} · PDF p. {c.get('page','?')} · {c.get('method','')}\n{c.get('excerpt','')}"
         body += [paragraph("Applicable revisions",12,True),
                  paragraph("  /  ".join(f"{d['title']} (Rev {d['revision']})" for d in review["documents"]) or "None assigned"),
                  Spacer(1,7)]
@@ -207,5 +211,51 @@ def report(project, items, filters, today, kind, selected=None):
         canvas.setFillColor(BLUE)
         canvas.drawString(36,18,"PROCUREMENT TRACKER   /   " + name.upper())
         canvas.drawRightString(w-36,18,f"{today}   /   Sheet {doc.page}")
+    pdf.build(body, onFirstPage=footer, onLaterPages=footer)
+    return dest.getvalue()
+
+
+def plan_report(project, document):
+    """Export the proposed scope, reviewer corrections and their source register."""
+    reading = document.get("planReading", {})
+    if not reading:
+        raise ValueError("Analyze this document before exporting its plan-reading report.")
+    dest = io.BytesIO()
+    today = project["settings"].get("asOf") or date.today().isoformat()
+    pdf = SimpleDocTemplate(dest, pagesize=landscape(letter), leftMargin=36, rightMargin=36,
+                            topMargin=36, bottomMargin=36, title="Plan-reading evidence", author="Procurement Tracker")
+    body = [paragraph("Plan-reading evidence", 24, True), paragraph(project["name"], 12),
+            paragraph(document["title"] + "   /   Revision " + document["revision"]),
+            paragraph("Report " + today + "   /   Workflow " + str(reading.get("version", "1.0.0"))),
+            paragraph("Source SHA-256 " + str(reading.get("sourceHash", "")), 8),
+            paragraph("Proposals require source confirmation and authorized reviewer acceptance."),
+            Spacer(1, 10), paragraph("Drawing identity and context", 13, True)]
+    for page in reading.get("pages", []):
+        identity = page.get("identity", {})
+        body.append(paragraph(f"Sheet {identity.get('sheetId') or '?'}   /   PDF page {page['number']}   /   {identity.get('title') or '?'}",11,True))
+        body.append(paragraph(f"{identity.get('discipline') or '?'}   /   Revision {identity.get('revision') or '?'}   /   Issued {identity.get('issueDate') or '?'}   /   {identity.get('state') or 'unconfirmed'}"))
+        body.extend(paragraph("Identity question   /   " + str(q)) for q in identity.get("questions", []))
+        for context in page.get("context", []):
+            body.append(paragraph(str(context.get("kind", "Context")) + "   /   " + str(context.get("text", ""))))
+        for ref in page.get("references", []):
+            body.append(paragraph("Reference " + str(ref.get("target", "")) + "   /   " + str(ref.get("status", "unresolved"))))
+    body += [Spacer(1, 10), paragraph("Proposed requirement register", 13, True)]
+    rows = [["Tag / phase / status", "Characteristic / original value", "Document revision / sheet / PDF page", "Supporting excerpt / method / uncertainty"]]
+    for proposal in reading.get("proposals", []):
+        c = proposal.get("citation", {})
+        rows.append([
+            f"{proposal.get('tag') or 'Unassigned'}\n{proposal.get('submissionPhase', 'unspecified')}\n{proposal.get('status', 'proposed')}" + ("\nRecheck required" if proposal.get("recheck") else ""),
+            f"{proposal.get('key', '')}\n{proposal.get('operator', 'eq')}  {proposal.get('value', '')} {proposal.get('unit', '')}\n{proposal.get('condition', '')}",
+            f"{document['filename']}\nRevision {c.get('revision', document['revision'])}\nSheet {c.get('sheetId') or '?'} / PDF p. {c.get('page', '?')}",
+            str(c.get("excerpt", "")) + "\n" + str(c.get("method", "")) + "\n" + str(proposal.get("uncertainty", ""))])
+    body.append(table(rows, [100, 152, 160, 299]))
+    body += [Spacer(1, 10), paragraph("Unresolved questions", 13, True)]
+    body.extend(paragraph(str(q)) for q in reading.get("questions", []) or ["No additional questions recorded."])
+    body += [paragraph("Measured processing", 13, True), paragraph(str(reading.get("metrics", {})), 8)]
+    def footer(canvas, doc):
+        canvas.setFont("Helvetica", 8)
+        canvas.setFillColor(BLUE)
+        canvas.drawString(36, 18, "PROCUREMENT TRACKER   /   PLAN-READING EVIDENCE")
+        canvas.drawRightString(756, 18, f"{today}   /   Sheet {doc.page}")
     pdf.build(body, onFirstPage=footer, onLaterPages=footer)
     return dest.getvalue()

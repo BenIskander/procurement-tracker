@@ -540,7 +540,7 @@ function docsPage() {
       `${docs.length} source revisions in this project.`,
       btn("doc-workspace", "Manage documents", "docs", "primary"),
     ) +
-    `<section class="panel"><div class="tableWrap"><table><thead><tr>${["Document", "Discipline / type", "Revision", "Applicability", "Pages"].map((s) => `<th>${s}</th>`).join("")}</tr></thead><tbody>${docs.map((d) => `<tr><td><a class="itemLink" href="${esc(fileUrl(d.id))}#page=1" target="_blank" rel="noopener">${esc(d.title)}</a><span class="sub">${esc(d.filename)}</span></td><td>${esc(d.kind)}</td><td>${esc(d.revision || "—")}</td><td>${tag(d.active ? "match" : "missing", d.active ? "Active" : "Superseded / inactive")}</td><td>${Array.isArray(d.pages) ? d.pages.length : 0}</td></tr>`).join("")}</tbody></table></div>${docs.length ? "" : '<div class="empty">Add a drawing, specification, or product submittal to begin.</div>'}</section>`
+    `<section class="panel"><div class="tableWrap"><table><thead><tr>${["Document", "Discipline / type", "Revision", "Applicability", "Pages", "Plan reading"].map((s) => `<th>${s}</th>`).join("")}</tr></thead><tbody>${docs.map((d) => `<tr><td><a class="itemLink" href="${esc(fileUrl(d.id))}#page=1" target="_blank" rel="noopener">${esc(d.title)}</a><span class="sub">${esc(d.filename)}</span></td><td>${esc(d.kind)}</td><td>${esc(d.revision || "—")}</td><td>${tag(d.active ? "match" : "missing", d.active ? "Active" : "Superseded / inactive")}</td><td>${Array.isArray(d.pages) ? d.pages.length : 0}</td><td><button class="btn" data-action="plan-reading" data-plan-document="${esc(d.id)}" data-id="${esc(d.id)}">Read requirements</button></td></tr>`).join("")}</tbody></table></div>${docs.length ? "" : '<div class="empty">Add a drawing, specification, or product submittal to begin.</div>'}</section>`
   );
 }
 function settingsPage() {
@@ -548,7 +548,7 @@ function settingsPage() {
     settings = p.settings;
   return (
     head("Settings", p.name) +
-    `<div class="settingGrid"><article class="card"><div class="sectionIcon">${ic("settings")}</div><h3>Project & planning</h3><dl class="kv">${kv("Project number", p.number)}${kv("Duration basis", settings.mode + " days")}${kv("Due soon", settings.dueSoon + " calendar days")}${kv("Report date", reportDate())}</dl>${btn("project-edit", "Edit project settings", "settings")}</article><article class="card"><div class="sectionIcon">${ic("archive")}</div><h3>Storage & recovery</h3><p>Projects and original source files are stored locally. A backup includes the complete project.</p><p class="sub">Last saved · ${esc(p.savedAt || "Unavailable")}</p>${btn("recovery", "Backup & restore", "archive")}</article>${isReview() ? `<article class="card"><div class="sectionIcon">${ic("review")}</div><h3>Local review engine</h3><dl class="kv">${kv("Comparisons", "Deterministic text and numeric rules")}${kv("PDF extraction", "On-device page text")}${kv("OCR", "Opt in per PDF upload; requires local OCR tools.")}${kv("Generative model", "No model configured. This release runs without one.")}</dl></article>` : ""}<article class="card"><div class="sectionIcon">${ic("log")}</div><h3>Workspace preferences</h3><p>Saved views and visible columns are stored in this browser for this project.</p>${btn("log", "Open procurement", "log")}</article></div>`
+    `<div class="settingGrid"><article class="card"><div class="sectionIcon">${ic("settings")}</div><h3>Project & planning</h3><dl class="kv">${kv("Project number", p.number)}${kv("Duration basis", settings.mode + " days")}${kv("Due soon", settings.dueSoon + " calendar days")}${kv("Report date", reportDate())}</dl>${btn("project-edit", "Edit project settings", "settings")}</article><article class="card"><div class="sectionIcon">${ic("archive")}</div><h3>Storage & recovery</h3><p>Projects and original source files are stored locally. A backup includes the complete project.</p><p class="sub">Last saved · ${esc(p.savedAt || "Unavailable")}</p>${btn("recovery", "Backup & restore", "archive")} ${btn("delete-project", "Remove project data", "")}</article>${isReview() ? `<article class="card"><div class="sectionIcon">${ic("review")}</div><h3>Local review engine</h3><dl class="kv">${kv("Comparisons", "Deterministic text and numeric rules")}${kv("PDF extraction", "On-device page text")}${kv("OCR", "Opt in per PDF upload; requires local OCR tools.")}${kv("Generative model", "Optional Qwen3-VL image proposals. Check device installation below.")}</dl>${btn("analysis-settings", "Set up private local analysis", "settings")}</article>` : ""}<article class="card"><div class="sectionIcon">${ic("log")}</div><h3>Workspace preferences</h3><p>Saved views and visible columns are stored in this browser for this project.</p>${btn("log", "Open procurement", "log")}</article></div>`
   );
 }
 function registerCell(key, i) {
@@ -895,6 +895,30 @@ async function runAction(action, id) {
       return;
     case "doc-workspace":
       await (await import("./review.js")).openDocuments(ctx);
+      return;
+    case "plan-reading":
+      await (await import("./plan-reading.js")).openPlanReading(ctx, id);
+      return;
+    case "analysis-settings":
+      await (await import("./plan-reading.js")).openAnalysisSettings(ctx);
+      return;
+    case "delete-project":
+      if (
+        confirm(
+          "Remove " +
+            project().name +
+            " and its embedded source documents from this device? Download a backup first if you need to keep them.",
+        )
+      ) {
+        const removed = project().id;
+        await mutate("project-delete", { confirm: true });
+        try {
+          localStorage.removeItem("procurement-tracker:workspace:" + removed);
+        } catch {}
+        resetFilters();
+        setPage("log");
+        toast("Project data removed from this device.");
+      }
       return;
     case "import":
       await (await import("./import.js")).openImport(ctx);

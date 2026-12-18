@@ -1,0 +1,647 @@
+{
+  "version": "1.0.0",
+  "project": "Cypress Crossing Community Pavilion",
+  "basis": "Manual fictional design brief, authored independently of extraction output.",
+  "documents": [
+    {
+      "filename": "A-101.pdf",
+      "sheetId": "A-101",
+      "title": "Door and interior finish plan",
+      "discipline": "Architectural",
+      "revision": "A",
+      "date": "2026-06-01",
+      "kind": "Drawing",
+      "size": [
+        792,
+        1224
+      ],
+      "unresolvedReferences": [
+        "section 08 11 13"
+      ],
+      "notesAboutScope": "Legend meanings are retained verbatim. The diagonal door mark is not measured.",
+      "expected": [
+        {
+          "tag": "DR-01",
+          "key": "Width",
+          "value": "915",
+          "unit": "mm",
+          "operator": "min",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "DR-01 Width minimum 915 mm.",
+          "manualRegion": [
+            34,
+            394,
+            180.2,
+            410
+          ]
+        },
+        {
+          "tag": "DR-01",
+          "key": "Material",
+          "value": "galvanized steel",
+          "unit": "",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "DR-01 Material: galvanized steel.",
+          "manualRegion": [
+            34,
+            440,
+            185.3,
+            456
+          ]
+        },
+        {
+          "tag": "DR-01",
+          "key": "Casing finish",
+          "value": "powder coat blue",
+          "unit": "",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "DR-01 Finish: powder coat blue.",
+          "manualRegion": [
+            34,
+            486,
+            180.8,
+            502
+          ]
+        },
+        {
+          "tag": "DR-01",
+          "key": "Submission requirement",
+          "value": "Submit a finish sample before installation",
+          "unit": "",
+          "operator": "technical",
+          "condition": "",
+          "submissionPhase": "construction",
+          "page": 1,
+          "excerpt": "DR-01 Submit a finish sample before installation.",
+          "manualRegion": [
+            34,
+            532,
+            254.2,
+            548
+          ]
+        }
+      ],
+      "pageCount": 1
+    },
+    {
+      "filename": "A-102-mixed.pdf",
+      "sheetId": "A-102",
+      "title": "Mixed text and scanned finish note",
+      "discipline": "Architectural",
+      "revision": "A",
+      "date": "2026-06-01",
+      "kind": "Drawing",
+      "size": [
+        792,
+        1224
+      ],
+      "mixed": true,
+      "notesAboutScope": "Native text and a scanned finish note share the same page. Opt-in OCR must recover the raster note without duplicating the native height.",
+      "expected": [
+        {
+          "tag": "DR-03",
+          "key": "Height",
+          "value": "2100",
+          "unit": "mm",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "DR-03 Height: 2100 mm.",
+          "manualRegion": [
+            34,
+            302,
+            148.6,
+            318
+          ]
+        },
+        {
+          "tag": "DR-03",
+          "key": "Casing finish",
+          "value": "white oak",
+          "unit": "",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "DR-03 Finish: white oak.",
+          "manualRegion": [
+            34,
+            332,
+            458,
+            370
+          ]
+        }
+      ],
+      "pageCount": 1
+    },
+    {
+      "filename": "C-201.pdf",
+      "sheetId": "C-201",
+      "title": "Site drainage procurement plan",
+      "discipline": "Civil",
+      "revision": "C",
+      "date": "2026-06-02",
+      "kind": "Drawing",
+      "size": [
+        792,
+        1224
+      ],
+      "unresolvedReferences": [
+        "section 33 41 00",
+        "C-901"
+      ],
+      "notesAboutScope": "The animal-guard symbol is defined in the project's note, without interpreting a generic icon.",
+      "expected": [
+        {
+          "tag": "CP-01",
+          "key": "Outlet connection",
+          "value": "200",
+          "unit": "mm",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "CP-01 Connection size: 200 mm.",
+          "manualRegion": [
+            34,
+            371,
+            184.7,
+            387
+          ]
+        },
+        {
+          "tag": "CP-01",
+          "key": "Material",
+          "value": "HDPE",
+          "unit": "",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "CP-01 Material: HDPE.",
+          "manualRegion": [
+            34,
+            417,
+            140.8,
+            433
+          ]
+        },
+        {
+          "tag": "CP-01",
+          "key": "Accessory",
+          "value": "animal guard AG-2",
+          "unit": "",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "CP-01 Accessory: animal guard AG-2.",
+          "manualRegion": [
+            34,
+            463,
+            207.5,
+            479
+          ]
+        }
+      ],
+      "pageCount": 1
+    },
+    {
+      "filename": "S-301.pdf",
+      "sheetId": "S-301",
+      "title": "Steel lintel and anchor details",
+      "discipline": "Structural",
+      "revision": "2",
+      "date": "2026-06-03",
+      "kind": "Drawing",
+      "size": [
+        792,
+        1224
+      ],
+      "smallText": true,
+      "notesAboutScope": "The final required submission appears at 7 pt to exercise native small-text extraction.",
+      "expected": [
+        {
+          "tag": "BP-01",
+          "key": "Thickness",
+          "value": "16",
+          "unit": "mm",
+          "operator": "min",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "BP-01 Thickness minimum 16 mm.",
+          "manualRegion": [
+            34,
+            348,
+            193.0,
+            364
+          ]
+        },
+        {
+          "tag": "BP-01",
+          "key": "Casing finish",
+          "value": "hot-dip galvanized",
+          "unit": "",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "BP-01 Finish: hot-dip galvanized.",
+          "manualRegion": [
+            34,
+            394,
+            184.7,
+            410
+          ]
+        },
+        {
+          "tag": "AB-01",
+          "key": "Submission requirement",
+          "value": "Submit anchor bolt shop drawings before fabrication",
+          "unit": "",
+          "operator": "technical",
+          "condition": "",
+          "submissionPhase": "construction",
+          "page": 1,
+          "excerpt": "AB-01 Submit anchor bolt shop drawings before fabrication.",
+          "manualRegion": [
+            34,
+            443,
+            222.8,
+            456
+          ]
+        }
+      ],
+      "pageCount": 1
+    },
+    {
+      "filename": "M-401.pdf",
+      "sheetId": "M-401",
+      "title": "Mechanical equipment schedule",
+      "discipline": "Mechanical",
+      "revision": "A",
+      "date": "2026-06-04",
+      "kind": "Drawing",
+      "size": [
+        2592,
+        1728
+      ],
+      "notesAboutScope": "Large sheet is tiled in PDF-point coordinates. Printed dimensions govern; the schematic is deliberately not to scale.",
+      "expected": [
+        {
+          "tag": "AHU-01",
+          "key": "Supply voltage",
+          "value": "480",
+          "unit": "V",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "AHU-01 | Supply voltage | 480 V.",
+          "manualRegion": [
+            34,
+            371,
+            184.4,
+            387
+          ]
+        },
+        {
+          "tag": "AHU-01",
+          "key": "Power phase",
+          "value": "3-phase",
+          "unit": "",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "AHU-01 | Power phase | 3-phase.",
+          "manualRegion": [
+            34,
+            417,
+            187.2,
+            433
+          ]
+        },
+        {
+          "tag": "AHU-01",
+          "key": "Cabinet width",
+          "value": "1200",
+          "unit": "mm",
+          "operator": "max",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "AHU-01 Cabinet width shall not exceed 1200 mm.",
+          "manualRegion": [
+            34,
+            463,
+            259.2,
+            479
+          ]
+        },
+        {
+          "tag": "AHU-01",
+          "key": "Airflow",
+          "value": "4800",
+          "unit": "cfm",
+          "operator": "min",
+          "condition": "1.5 in. w.g.",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "AHU-01 Airflow minimum 4800 cfm at 1.5 in. w.g.",
+          "manualRegion": [
+            34,
+            509,
+            255.8,
+            525
+          ]
+        },
+        {
+          "tag": "AHU-01",
+          "key": "Accessory",
+          "value": "freeze-stat FS-2",
+          "unit": "",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "AHU-01 Accessory: freeze-stat FS-2.",
+          "manualRegion": [
+            34,
+            555,
+            202.5,
+            571
+          ]
+        }
+      ],
+      "pageCount": 1
+    },
+    {
+      "filename": "E-501-scan.pdf",
+      "sheetId": "E-501",
+      "title": "Electrical equipment selection",
+      "discipline": "Electrical",
+      "revision": "B",
+      "date": "2026-06-05",
+      "kind": "Drawing",
+      "size": [
+        792,
+        1224
+      ],
+      "scan": true,
+      "notesAboutScope": "The PDF contains pixels only. Local English OCR is required; OCR errors remain reviewer-visible.",
+      "expected": [
+        {
+          "tag": "EF-01",
+          "key": "Supply voltage",
+          "value": "208",
+          "unit": "V",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "EF-01 Supply voltage: 208 V.",
+          "manualRegion": [
+            34,
+            298,
+            220.1,
+            318
+          ]
+        },
+        {
+          "tag": "EF-01",
+          "key": "Power phase",
+          "value": "3-phase",
+          "unit": "",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "EF-01 Power phase: 3-phase.",
+          "manualRegion": [
+            34,
+            344,
+            224.0,
+            364
+          ]
+        }
+      ],
+      "pageCount": 1
+    },
+    {
+      "filename": "23-73-00.pdf",
+      "sheetId": "23 73 00",
+      "title": "Air-handling procurement specification",
+      "discipline": "Mechanical",
+      "revision": "2",
+      "date": "2026-06-06",
+      "kind": "Specification",
+      "size": [
+        612,
+        792
+      ],
+      "notesAboutScope": "The exact submitted suffix and operating point must be checked independently.",
+      "expected": [
+        {
+          "tag": "AHU-01",
+          "key": "Model",
+          "value": "CA-48-HV",
+          "unit": "",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "AHU-01 Model: CA-48-HV.",
+          "manualRegion": [
+            34,
+            302,
+            157.5,
+            318
+          ]
+        },
+        {
+          "tag": "AHU-01",
+          "key": "Service clearance",
+          "value": "1000",
+          "unit": "mm",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "AHU-01 Service clearance: 1000 mm.",
+          "manualRegion": [
+            34,
+            348,
+            205.8,
+            364
+          ]
+        },
+        {
+          "tag": "AHU-01",
+          "key": "Submission requirement",
+          "value": "Submit the selected configuration and performance data before ordering",
+          "unit": "",
+          "operator": "technical",
+          "condition": "",
+          "submissionPhase": "construction",
+          "page": 1,
+          "excerpt": "AHU-01 Submit the selected configuration and performance data before ordering.",
+          "manualRegion": [
+            34,
+            394,
+            398.2,
+            410
+          ]
+        }
+      ],
+      "pageCount": 1
+    },
+    {
+      "filename": "00-21-13.pdf",
+      "sheetId": "00 21 13",
+      "title": "Bidding and submission instructions",
+      "discipline": "Procurement",
+      "revision": "1",
+      "date": "2026-06-07",
+      "kind": "Bidding manual",
+      "size": [
+        612,
+        792
+      ],
+      "notesAboutScope": "Bid-time, construction and closeout obligations have separate phases.",
+      "expected": [
+        {
+          "tag": "AHU-01",
+          "key": "Submission requirement",
+          "value": "Submit proposed equal data with the bid",
+          "unit": "",
+          "operator": "technical",
+          "condition": "",
+          "submissionPhase": "bid",
+          "page": 1,
+          "excerpt": "BID-TIME: AHU-01 Submit proposed equal data with the bid.",
+          "manualRegion": [
+            34,
+            256,
+            307.0,
+            272
+          ]
+        },
+        {
+          "tag": "AHU-01",
+          "key": "Submission requirement",
+          "value": "Submit shop drawings before fabrication",
+          "unit": "",
+          "operator": "technical",
+          "condition": "",
+          "submissionPhase": "construction",
+          "page": 1,
+          "excerpt": "CONSTRUCTION: AHU-01 Submit shop drawings before fabrication.",
+          "manualRegion": [
+            34,
+            302,
+            343.6,
+            318
+          ]
+        },
+        {
+          "tag": "AHU-01",
+          "key": "Submission requirement",
+          "value": "Submit operation and maintenance manuals at closeout",
+          "unit": "",
+          "operator": "technical",
+          "condition": "",
+          "submissionPhase": "closeout",
+          "page": 1,
+          "excerpt": "CLOSEOUT: AHU-01 Submit operation and maintenance manuals at closeout.",
+          "manualRegion": [
+            34,
+            348,
+            386.5,
+            364
+          ]
+        }
+      ],
+      "pageCount": 1
+    },
+    {
+      "filename": "M-401-rev-B.pdf",
+      "sheetId": "M-401",
+      "title": "Mechanical equipment schedule",
+      "discipline": "Mechanical",
+      "revision": "B",
+      "date": "2026-06-10",
+      "kind": "Drawing",
+      "size": [
+        792,
+        1224
+      ],
+      "notesAboutScope": "This separate revision must not silently replace the earlier applicable voltage requirement.",
+      "expected": [
+        {
+          "tag": "AHU-01",
+          "key": "Supply voltage",
+          "value": "208",
+          "unit": "V",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "AHU-01 Supply voltage: 208 V.",
+          "manualRegion": [
+            34,
+            302,
+            176.4,
+            318
+          ]
+        }
+      ],
+      "pageCount": 1
+    },
+    {
+      "filename": "A-099-ambiguous.pdf",
+      "sheetId": "A-099",
+      "title": "Door schedule with conflicting title blocks",
+      "discipline": "Architectural",
+      "revision": "A",
+      "date": "2026-06-01",
+      "kind": "Drawing",
+      "size": [
+        612,
+        792
+      ],
+      "ambiguous": true,
+      "notesAboutScope": "Acceptance must be blocked until a reviewer confirms source identity and applicable revision.",
+      "expected": [
+        {
+          "tag": "DR-02",
+          "key": "Width",
+          "value": "1000",
+          "unit": "mm",
+          "operator": "eq",
+          "condition": "",
+          "submissionPhase": "unspecified",
+          "page": 1,
+          "excerpt": "DR-02 Width: 1000 mm.",
+          "manualRegion": [
+            34,
+            325,
+            145.2,
+            341
+          ]
+        }
+      ],
+      "pageCount": 1
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 import base64
 import binascii
 import copy
+import hashlib
 import json
 import os
 import re
@@ -96,7 +97,15 @@ def upgrade(raw, target=2):
                 raise ValueError("Invalid or duplicate record ID in " + key)
             seen.add(entry["id"])
             if key in ("documents", "imports", "attachments"):
-                decode_file(entry.get("data"))
+                raw_source = decode_file(entry.get("data"))
+                if key == "documents" and entry.get("sourceHash"):
+                    source_hash = hashlib.sha256(raw_source).hexdigest()
+                    if source_hash != entry["sourceHash"]:
+                        entry["sourceHash"] = source_hash
+                        if entry.get("planReading"):
+                            entry["planReading"]["recheck"] = True
+                            for proposal in entry["planReading"].get("proposals", []):
+                                proposal["recheck"] = True
     return project
 
 

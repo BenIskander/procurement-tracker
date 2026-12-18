@@ -12,4 +12,6 @@ The application, interface artwork, generated training documents and training da
 | pypdfium2, PDFium | Render cited PDF pages locally and rasterize scans for optional OCR | Apache-2.0 / BSD-3-Clause and PDFium component licenses |
 | Tesseract OCR | Optional user-installed English OCR executable | Apache-2.0 |
 
-The interface uses system fonts. Production operation uses Python's standard library web server and local browser APIs. Verification uses separately installed Playwright (Apache-2.0), Chromium-based Edge, and independent PDF and workbook readers. Release ZIPs contain no copies of those browser tools or OCR executables.
+The interface uses system fonts. Production operation uses Python's standard library web server and local browser APIs. Verification uses separately installed Playwright (Apache-2.0), Chromium-based Edge, and independent PDF and workbook readers.
+
+The optional offline analysis package also includes the verified Qwen3-VL-2B-Instruct language and vision components, llama.cpp CPU runtime, CPython, standalone Tesseract and English data, and a signed Microsoft C++ runtime installer. Their exact sources, hashes, licenses and redistribution notices are retained under `config/model-manifest.json` and `licenses/plan-reading/`. The offline package includes these local assets. The smaller application source ZIP supplies the optional installation workflow.

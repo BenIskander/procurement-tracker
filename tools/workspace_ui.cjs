@@ -87,7 +87,7 @@ async function verifyWorkspace(browser, url, output) {
     assert.equal((await download.body()).subarray(0,2).toString(),"PK");
     await command(page,"settings");
     await page.getByText("Local review engine",{exact:true}).waitFor();
-    assert.match(await page.locator("main").innerText(),/No model configured/i);
+    assert.match(await page.locator("main").innerText(),/Optional Qwen3-VL/i);
     assert.match(await page.locator("main").innerText(),/deterministic/i);
     if(await page.locator("#dialog[open]").count())await page.keyboard.press("Escape");
     await command(page,"log");

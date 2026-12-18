@@ -48,7 +48,7 @@ def inputs(version):
     else:
         for name in ("README.md","CONTRACT.md","ROADMAP.md","requirements-verify.txt",".gitignore"):
             files[name]=(ROOT/name).read_bytes()
-        for directory in ("tracker","tools","web","samples","tests","docs"):
+        for directory in ("tracker","tools","web","samples","tests","docs","skills","config","licenses"):
             for path in (ROOT/directory).rglob("*"):
                 if path.is_file() and "__pycache__" not in path.parts and path.suffix.lower() in (".csv",".json",".xlsx",".md",".pdf",".py",".js",".css",".html",".ps1",".mjs",".cjs",".png",".txt"):
                     files[path.relative_to(ROOT).as_posix()]=path.read_bytes()
@@ -73,7 +73,7 @@ def main():
             files["releases/SHA256SUMS.txt"]=(folder/"SHA256SUMS.txt").read_bytes()
         with ZipFile(dest.with_suffix(".tmp"),"w") as archive:
             for path,data in sorted(files.items()):
-                info=ZipInfo(name+"/"+path,date_time=(2026,12,17,0,0,0))
+                info=ZipInfo(name+"/"+path,date_time=(2026,12,18,0,0,0))
                 archive.writestr(info,data,compress_type=ZIP_DEFLATED)
         dest.with_suffix(".tmp").replace(dest)
         checksums.append(hashlib.sha256(dest.read_bytes()).hexdigest()+"  "+dest.name)
