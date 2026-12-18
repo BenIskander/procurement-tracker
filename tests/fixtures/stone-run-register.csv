@@ -1,0 +1,6 @@
+Item ID,Item description,Specification section,Model,Required onsite date,Review and approval allowance,Resubmission allowance,Manufacturing duration,Shipping duration,Notes
+0004,Wing A circulation pump,02 01 07,007-B,2026-07-05,2,0,3,1,Field note before reconciliation
+0005,Wing A circulation pump,02 01 07,007-B-HV,07/05/2026,2,0,,1,Ambiguous day and month on purpose
+DUP-A,Intake cap north,07 12 00,001,2026-07-05,0,0,5,0,Duplicate row A
+DUP-A,Intake cap south,07 12 00,002,2026-07-05,0,0,5,0,Duplicate row B
+0006,=2+2,01 00 10,0007,2026-07-05,0,0,0,0,Formula-like description must remain inert

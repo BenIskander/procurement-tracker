@@ -1,0 +1,779 @@
+{
+  "id": "alder-creek",
+  "name": "Alder Creek Fieldhouse",
+  "number": "AC-026",
+  "location": "North Annex · Cedar Basin",
+  "version": 2,
+  "revision": 0,
+  "savedAt": "",
+  "settings": {
+    "mode": "calendar",
+    "weekdays": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "holidays": [],
+    "dueSoon": 7,
+    "asOf": "2026-06-01"
+  },
+  "items": [
+    {
+      "id": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "identifier": "AHU-01",
+      "description": "North annex air-handling unit",
+      "spec": "23 73 00",
+      "trade": "Mechanical",
+      "contractor": "West Fork Mechanical",
+      "supplier": "Cairn Airworks",
+      "required": "2026-08-24",
+      "submitted": "",
+      "reviewDays": 21,
+      "resubmitDays": 0,
+      "approved": "",
+      "released": "",
+      "manufacturingDays": 70,
+      "shippingDays": 7,
+      "promised": "",
+      "delivered": "",
+      "stage": "Awaiting submittal",
+      "nextAction": "Request corrected electrical selection",
+      "owner": "Mara Ellis",
+      "followup": "",
+      "notes": "Proposed equal. Coordinate cabinet width with the reviewer.",
+      "manufacturer": "Cairn Airworks",
+      "model": "CA-48-LV",
+      "options": "DK-1",
+      "documentIds": [
+        "3f9545a5-362e-54c9-8509-e2b14689d2e4",
+        "68d1c31b-b7d0-56d3-b301-b0bc1f94a290",
+        "df1c249d-8d98-5c51-94f8-84a2d444079e",
+        "875d5ba8-6d9d-52da-a77d-955c6edc4953",
+        "614fa7ef-43a5-54a3-8faf-5bb27318071c",
+        "c6002879-60ad-5dba-8d75-e01c4a04c945"
+      ],
+      "attachmentIds": [],
+      "reviewBasis": {
+        "2fc613ca-a830-543a-8e31-2917fa8dc5e0": "9195b2f9e864494561dc19535dea054902ac70beb27fc2b3c18cefc43ec2446c",
+        "82869947-6e17-5412-aff1-5acbe397708a": "9195b2f9e864494561dc19535dea054902ac70beb27fc2b3c18cefc43ec2446c",
+        "54f80bfd-cad7-5313-8726-6ae77705f81c": "9195b2f9e864494561dc19535dea054902ac70beb27fc2b3c18cefc43ec2446c",
+        "cdc05ad4-0c74-5a03-900f-4b161dba6920": "9195b2f9e864494561dc19535dea054902ac70beb27fc2b3c18cefc43ec2446c",
+        "85cf1908-c21f-55e9-b539-67d3b11345de": "9195b2f9e864494561dc19535dea054902ac70beb27fc2b3c18cefc43ec2446c",
+        "d606b72d-25ba-52d5-b66d-4280e06d0956": "9195b2f9e864494561dc19535dea054902ac70beb27fc2b3c18cefc43ec2446c",
+        "c0d8caee-98ab-58ca-b05f-ba6d79bbef0c": "9195b2f9e864494561dc19535dea054902ac70beb27fc2b3c18cefc43ec2446c",
+        "eb0eb5ed-3cb6-55a3-b3d8-19561bc978e7": "9195b2f9e864494561dc19535dea054902ac70beb27fc2b3c18cefc43ec2446c"
+      }
+    },
+    {
+      "id": "8471ff35-5176-5a8f-9b80-fce30e63b8db",
+      "identifier": "SWG-01",
+      "description": "Main distribution switchboard",
+      "spec": "26 24 13",
+      "trade": "Electrical",
+      "contractor": "Blue Pine Electric",
+      "supplier": "Mesa Switchgear",
+      "required": "2026-06-29",
+      "submitted": "2026-05-12",
+      "reviewDays": 10,
+      "resubmitDays": 0,
+      "approved": "2026-05-25",
+      "released": "",
+      "manufacturingDays": 28,
+      "shippingDays": 4,
+      "promised": "2026-07-07",
+      "delivered": "",
+      "stage": "Approved",
+      "nextAction": "Issue purchase order",
+      "owner": "Theo Park",
+      "followup": "2026-05-29",
+      "notes": "",
+      "manufacturer": "",
+      "model": "MS-0048",
+      "options": "",
+      "documentIds": [],
+      "attachmentIds": []
+    },
+    {
+      "id": "882000e3-97ed-5d86-8781-6356de8e03d2",
+      "identifier": "P-02",
+      "description": "Hydronic circulation pump",
+      "spec": "23 21 23",
+      "trade": "Mechanical",
+      "contractor": "West Fork Mechanical",
+      "supplier": "Norvale Fluid",
+      "required": "2026-06-22",
+      "submitted": "2026-05-07",
+      "reviewDays": 7,
+      "resubmitDays": 0,
+      "approved": "2026-05-18",
+      "released": "2026-05-20",
+      "manufacturingDays": 21,
+      "shippingDays": 3,
+      "promised": "2026-06-15",
+      "delivered": "",
+      "stage": "Manufacturing",
+      "nextAction": "Confirm factory test date",
+      "owner": "Mara Ellis",
+      "followup": "2026-06-04",
+      "notes": "",
+      "manufacturer": "Norvale Fluid",
+      "model": "NC-050-B",
+      "options": "",
+      "documentIds": [
+        "68d1c31b-b7d0-56d3-b301-b0bc1f94a290",
+        "6ff89fce-f1b0-5ddd-ab91-75aea355e6fb"
+      ],
+      "attachmentIds": [],
+      "reviewBasis": {
+        "a237b1f7-3a7f-530d-b15c-400f877471f9": "a99cf63af6711e3f70e739752437708d9f685e33d4440fe25c1016537eeeaa0e",
+        "cf5df288-9070-530b-95bf-2947726a0b9c": "a99cf63af6711e3f70e739752437708d9f685e33d4440fe25c1016537eeeaa0e",
+        "0d0fa658-578f-5074-b883-e8725a69fd75": "a99cf63af6711e3f70e739752437708d9f685e33d4440fe25c1016537eeeaa0e"
+      }
+    },
+    {
+      "id": "f6fbcf25-a634-5b8f-9c43-9b08b10fcd06",
+      "identifier": "DR-04",
+      "description": "Gymnasium door hardware",
+      "spec": "08 71 00",
+      "trade": "Openings",
+      "contractor": "Hemlock Door Co.",
+      "supplier": "Latchwell Supply",
+      "required": "2026-07-13",
+      "submitted": "",
+      "reviewDays": 7,
+      "resubmitDays": 0,
+      "approved": "",
+      "released": "",
+      "manufacturingDays": null,
+      "shippingDays": 3,
+      "promised": "",
+      "delivered": "",
+      "stage": "Awaiting quotation",
+      "nextAction": "Obtain manufacturing lead time",
+      "owner": "Eli Frost",
+      "followup": "2026-06-03",
+      "notes": "",
+      "manufacturer": "",
+      "model": "",
+      "options": "",
+      "documentIds": [],
+      "attachmentIds": []
+    },
+    {
+      "id": "8eeb389e-ecb1-586a-946b-bfd23a2f1815",
+      "identifier": "LVR-03",
+      "description": "Exterior intake louvers",
+      "spec": "08 91 00",
+      "trade": "Envelope",
+      "contractor": "Summit Facades",
+      "supplier": "Strand Metals",
+      "required": "2026-06-25",
+      "submitted": "2026-05-08",
+      "reviewDays": 8,
+      "resubmitDays": 0,
+      "approved": "2026-05-17",
+      "released": "2026-05-24",
+      "manufacturingDays": 18,
+      "shippingDays": 4,
+      "promised": "2026-07-02",
+      "delivered": "",
+      "stage": "Manufacturing",
+      "nextAction": "Request a revised delivery commitment",
+      "owner": "Eli Frost",
+      "followup": "2026-06-02",
+      "notes": "",
+      "manufacturer": "",
+      "model": "",
+      "options": "",
+      "documentIds": [],
+      "attachmentIds": []
+    },
+    {
+      "id": "2f3b9974-5493-5404-bc83-a3a125e4411f",
+      "identifier": "FLR-06",
+      "description": "Athletic floor finish",
+      "spec": "09 64 66",
+      "trade": "Finishes",
+      "contractor": "Cedar Flooring",
+      "supplier": "Ridge Millworks",
+      "required": "2026-07-30",
+      "submitted": "",
+      "reviewDays": 10,
+      "resubmitDays": 0,
+      "approved": "",
+      "released": "",
+      "manufacturingDays": 21,
+      "shippingDays": 3,
+      "promised": "",
+      "delivered": "",
+      "stage": "On hold",
+      "nextAction": "Resolve finish selection with architect",
+      "owner": "Iris Lane",
+      "followup": "2026-06-05",
+      "notes": "",
+      "manufacturer": "",
+      "model": "",
+      "options": "",
+      "documentIds": [],
+      "attachmentIds": []
+    },
+    {
+      "id": "d4e3ca8b-2e05-5717-9765-1de7f8265102",
+      "identifier": "EMB-02",
+      "description": "Entry canopy embed plates",
+      "spec": "05 50 00",
+      "trade": "Metals",
+      "contractor": "Firth Steel",
+      "supplier": "Rill Fabrication",
+      "required": "2026-05-28",
+      "submitted": "2026-04-14",
+      "reviewDays": 5,
+      "resubmitDays": 0,
+      "approved": "2026-04-24",
+      "released": "2026-04-29",
+      "manufacturingDays": 14,
+      "shippingDays": 2,
+      "promised": "",
+      "delivered": "2026-05-26",
+      "stage": "Delivered",
+      "nextAction": "",
+      "owner": "Owen Hart",
+      "followup": "",
+      "notes": "Received at north laydown.",
+      "manufacturer": "",
+      "model": "",
+      "options": "",
+      "documentIds": [],
+      "attachmentIds": []
+    },
+    {
+      "id": "76d130bd-d074-512a-a8d1-76a62e2ee9b3",
+      "identifier": "LT-08",
+      "description": "Court lighting fixtures",
+      "spec": "26 51 00",
+      "trade": "Electrical",
+      "contractor": "Blue Pine Electric",
+      "supplier": "Alta Luminaires",
+      "required": "2026-08-10",
+      "submitted": "2026-05-28",
+      "reviewDays": 7,
+      "resubmitDays": 0,
+      "approved": "",
+      "released": "",
+      "manufacturingDays": 28,
+      "shippingDays": 3,
+      "promised": "",
+      "delivered": "",
+      "stage": "In review",
+      "nextAction": "Follow up on fixture review",
+      "owner": "Theo Park",
+      "followup": "2026-06-04",
+      "notes": "",
+      "manufacturer": "",
+      "model": "",
+      "options": "",
+      "documentIds": [],
+      "attachmentIds": []
+    }
+  ],
+  "documents": [
+    {
+      "id": "3f9545a5-362e-54c9-8509-e2b14689d2e4",
+      "title": "M-201 · Mechanical equipment plan",
+      "revision": "B",
+      "kind": "Drawing",
+      "active": true,
+      "filename": "M-201.pdf",
+      "mime": "application/pdf",
+      "data": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOCAwIFIgL01lZGlhQm94IFsgMCAwIDYxMiA3OTIgXSAvUGFyZW50IDcgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyA3IDAgUiAvVHlwZSAvQ2F0YWxvZwo+PgplbmRvYmoKNiAwIG9iago8PAovQXV0aG9yIChBbGRlciBDcmVlayBwcm9qZWN0IHRlYW0gXChmaWN0aW9uYWxcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDAwMDEwMTAwMDAwMCswMCcwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDAwMDEwMTAwMDAwMCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlIChNZWNoYW5pY2FsIGVxdWlwbWVudCBwbGFuKSAvVHJhcHBlZCAvRmFsc2UKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0NvdW50IDEgL0tpZHMgWyA0IDAgUiBdIC9UeXBlIC9QYWdlcwo+PgplbmRvYmoKOCAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCA5NTEKPj4Kc3RyZWFtCkdhdG05OWknTS8mQUBzQl1PUWtRZmhfKTUocj9KVDY0QWxRV0JyYkRfKSwsT0pPIW9bclVIRmEjQGVsTj5EWkkmN2NXMTJvQTdkOkVcTWZhR2dEX2xJWSMwNSM4XGRAXyxbUjVOOFRSQUF1WGVGK3IzTFtPV3ApYj46WnJTKVYpNEUjYFhLUSxtTENfUVRHZEZjcE0uQlRFJlUqOm9yV3NiTFxnSyRfcFc3OT4nU00lVT4kQ21iQlAkIzdRPylGRSFJPS1nai1URF5dZVs5NztQL15nalkqS0lDPV85YWZfJWBmaFU9cDU8PztgXi8xSlQiJmJwSmNHWlVtcDpMMU01N0p1KDpKIUJLKT5NI05dL2FkTiIwJ2FQazJrcV43KkB0UGRmUFJETytqXk8uMGxiXkYmU0ZuZVsrXjVvYy4jQUhnJ2MnTEhHYmViL1NKNFFgWTpgMGBxMU5uRW5aQDc4MGRsKHVLNGwuQSpKblE4KnMncyViK1cyMy9oUXBgMU0nTWtZKDcsQF0lZGw/JE4tO3UpNDZUOTE2RGhOKzIzMmQ6JlRAXnUoXylxR0dSXGomRVZSbitqPytHOWtSWzlDQ2pfUWZUYWd0XiNXWDwqKlVsOGBtTjtsNlI5bHE9L11fKUo8Qk9zUTptVkZwSG9nT1hHcFpXLXBPU2twampXM2IqZTo6VjNGZzhJVUlUTjhYP0pSN2dYNl09aD0sWWhzJl1jR0AvWkFMRmFIbEpXWixWak9rbVdJP2prQlEjVDkpXnBVSV0xJz1yLnRgUlFMbGMjLkFcRT5cZEd1QU1AIickYGVzTlgxVGFAPi1hUnJSbiRgU2ZQa1xaO2ZuZCdebjpyZ04hX2lgRDBYSzosUVpwO2ZLNDQ3Pi1CWkw5UG08TTgzZllwakEtbzwyYihsZS4+OWVxWnBQdG9OQWApVj1cRCIuZDE/amVbS005STdMUltdbVlzLSQyRVlcLSFlRC0+NCo8SmNSalM4KFpBKm5WbEE6I3IjbTxSYSU9clIwcTNkOTNfQHJhOiwzSGBhKXFBNFJVJUBGLGhvQDZDJyVoKmA0ZzQnLTlTQVQmNmRZTGVISy9HK2BeLTItLVs3WUljRi1fWjFUJlVALj90KWlzKVAqO0IpJiJiTUQtVSFacGE9R0BmTFFVRFhDbV4iNDFFbS9lQjQoakxzTXMzJ1A4cFNwYlNWLCUvbG1fXVlgL1gpbHMxKC5KWkktYFRtW0VvYGJqUWpxREInJShWNVU4RVZ+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDkKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMDIgMDAwMDAgbiAKMDAwMDAwMDIwOSAwMDAwMCBuIAowMDAwMDAwMzIxIDAwMDAwIG4gCjAwMDAwMDA1MTQgMDAwMDAgbiAKMDAwMDAwMDU4MiAwMDAwMCBuIAowMDAwMDAwODg5IDAwMDAwIG4gCjAwMDAwMDA5NDggMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8MTg1ZjBjNDIwYzJiYjY0ZjZkMzU3ZGE0NDhkMTU1YmM+PDE4NWYwYzQyMGMyYmI2NGY2ZDM1N2RhNDQ4ZDE1NWJjPl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyA2IDAgUgovUm9vdCA1IDAgUgovU2l6ZSA5Cj4+CnN0YXJ0eHJlZgoxOTg5CiUlRU9GCg==",
+      "pages": [
+        {
+          "number": 1,
+          "text": "ALDER CREEK  /  FIELDHOUSE\nCONSTRUCTION DOCUMENTS     |     AC-026\nMechanical equipment plan\nLevel 01   /   Mechanical room 1.14\nGENERAL NOTE 4\nAHU-01 service clearance shall be 900 mm.\nEQUIPMENT KEY\nAHU-01 serves the fieldhouse north annex.\nAHU-01\nMECHANICAL ROOM  1.14\nM-201    /    REV B\nFICTIONAL TRAINING PROJECT  /  NOT FOR CONSTRUCTION\nSHEET 1 OF 1\n",
+          "method": "PDF text"
+        }
+      ]
+    },
+    {
+      "id": "68d1c31b-b7d0-56d3-b301-b0bc1f94a290",
+      "title": "23 73 00 · Mechanical equipment specification",
+      "revision": "2",
+      "kind": "Specification",
+      "active": true,
+      "filename": "23-73-00.pdf",
+      "mime": "application/pdf",
+      "data": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOSAwIFIgL01lZGlhQm94IFsgMCAwIDYxMiA3OTIgXSAvUGFyZW50IDggMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL0NvbnRlbnRzIDEwIDAgUiAvTWVkaWFCb3ggWyAwIDAgNjEyIDc5MiBdIC9QYXJlbnQgOCAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNiAwIG9iago8PAovUGFnZU1vZGUgL1VzZU5vbmUgL1BhZ2VzIDggMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iago3IDAgb2JqCjw8Ci9BdXRob3IgKEFsZGVyIENyZWVrIHByb2plY3QgdGVhbSBcKGZpY3Rpb25hbFwpKSAvQ3JlYXRpb25EYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL0NyZWF0b3IgKGFub255bW91cykgL0tleXdvcmRzICgpIC9Nb2REYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL1Byb2R1Y2VyIChSZXBvcnRMYWIgUERGIExpYnJhcnkgLSBcKG9wZW5zb3VyY2VcKSkgCiAgL1N1YmplY3QgKHVuc3BlY2lmaWVkKSAvVGl0bGUgKE1lY2hhbmljYWwgZXF1aXBtZW50IHNwZWNpZmljYXRpb24pIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKOCAwIG9iago8PAovQ291bnQgMiAvS2lkcyBbIDQgMCBSIDUgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDkyNAo+PgpzdHJlYW0KR2F1MS0/J0NeMidTYylUKCU1X0cxVT8ob1k9amRuUWR1PEZkIUhQJ2RRdDZyXTU9SDFeJmNWcls2KGQrQUhwSGBuZzxnaFA9I1V0RmNrZ1gvcUZOZm1LV2xKLCthQClOP11LMmAjVlFyMyRDMTo4c3FzY0JNOkAkUyJjRXMkSiFcJCMjKlJoWnFzQj1tUSpzLD8wWixLODN1bDtPTEIyMFEqX2JsKWpdRyo/Syw3L2ZHPl5kOmwlb180WVpCRFlsPlEhLE9saUZCPmYiMmY2VzBIVVNobyQsdDRbQ0FmWUY8XmxSSm9tKUVBaVVFQCMrLWZOKVhsSklaYmhLLTppMjM1YiVfZW5ecFAnVkxqQlU5YS1RSS0tPixoIzFbQTguMm9JYkE/IVYoPSo0ZWhZS15XajBdSWBPVzwycDpqMmpTYis8Wi5vOCdxZCFIYVZGYjFraF01InVtU2VaPF9NbFx1NUE2QzdnI1cvIzFWUVJTYlNDTmtAI0lUL2tZLVBFZkBJWVxlJlRuVE8nYXIyQVRHZCRDW0V1WjpmXyVvWWMrSC85U01xNFkpTSZfNDJcJiFbMm5cKUMxYz0tJUojJSM4ZWgxYF1oRGEzXjNyYXIkPEYtdG1NOVI2ZEYkKio3Pks5LkQhZWQ4S21RZjpMJTZ0Y2NERiUpKUlqMFdga1glVzkxQnA9LzByMnA0PGxiV09mc0ZxaSdULGxvcSkrRlhXcTpFU2JOMl9kRkQmb2U3NXMvQCpTVSdsKGw8MkNLTU9iZ11jZSRGbV80Kl0xXz9OPmNYKC49VWQ/XHQ5aVdRcVdkMXBeaCpOcSM9ZVhlU1JwVWYmKWx1Siw4JTFiJGJTQ1lDa0lcV08/aEA/REVeXlpHVGRRUVIxKlkiKFVUQCNYbThUZmBXJDVQP3EtQS8mUSw4YFxXU0Q7ampZbVVCMCJsdU5GMChbKCpTbDVXO3FsUmZhP1YjZk08QmEzZC1dST5QRlxxP2pcKG4zVWFnPCpVZSRRKCRkbDA3OjVuWi1DYFY+YCNpNCo4bz1yZFhWSGA1T1pKQSdVbVd0Im9zN1BZV1E2dXQ7QC1JKlpmYlk/RD0mOGhYTjUwWiU4ZjkvYSJoam0oK1ZZVTpGMGZjdWdGX20wQ1E4UDIrbF1gaHE0QFY6OyZGW1siPDIyQkxuU1BzTmZPXksiNzdCRFdiV3FHYlY9RFhVNCpwZjoxZjcrOlwkT2o5KX4+ZW5kc3RyZWFtCmVuZG9iagoxMCAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCA3MDIKPj4Kc3RyZWFtCkdhdG4jPyNRMmQnU2MpSi8pSklPO0kvJjAoYlNgUmRWTEAjaTlXWSZVZ1g9ZmpbMzRKclYuN2NrJHVOLTw9NSVSQWFrJmxxXSRcNjpjIkplQiwwcDduXihvViotcWY5TGskTmllL15sKF8zYkpFXEtlV3FpX1xsYiozN1tkRDcxb0hpTDNLRF9DRVVtWSUmYSQwT0xxKSNHWT1dW3JRKUdbPzJJPzkpP21MNSc5Qi8wTDplUmlFK3E8a1JZUi5talhqKGlGaD9yZCErbS4tOj9cVTs7dGtaRjlsczs/OGRWNzwlIWtwJiohci8zMSlnYE9cWDpkXls4V1BnZipWXmBPT3A5b3Rzb0dUMWE0WE9mUDhlckxATmxCakc4dScpQmpqWiltTUJLQ3EiR01PQFcmJ1Q7aENmYnNcJVVyPylUNEMpZz5ANm49PCR0MCkuWjxFVydhR08hKy9aaC4kZ00yJCM5SVgkayMzJUFwVjhmMlZTOygkITBRaDNdTk5pZ2cjczBaIkc0bD1RJmBsVXJDJlUnUTUtWE9GSSF0IVw6NnU8Vy9naCInJjVkLGFFNUQ1MyFQKU5mLENTZ1UqS0dsaUBfNClcJUMvRS5rRiZgbVNrbU5CaGZIbSRXKU9OLSEiM01ybVQ7PFApbUdGQENLWWxmXScxbWVnbFIwKyVOTWU9XHU4c2ovKl5TLDU7OjBGTWRMQkUsIWMqTiFiUVRYIWxGK1AhP10hLyo9ZWgzRDMnPF8pcGAhRyltOiMxSCY5VkxcWVN0XC1Oc0ctQkFYNmchOE8uRnMxLUZubWI2VjBQUU9QKnAqYypuKXUtdG9YMiNecUNBIUBqRDdVdFVVY1hPWmFoXXJuXlIvVz1nLzRzIU50V01qRkpqXUgscGZKLSgmSyEiVl9IV18oNV9vOVJBJzNXN1NbPCx+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDExCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTAyIDAwMDAwIG4gCjAwMDAwMDAyMDkgMDAwMDAgbiAKMDAwMDAwMDMyMSAwMDAwMCBuIAowMDAwMDAwNTE0IDAwMDAwIG4gCjAwMDAwMDA3MDggMDAwMDAgbiAKMDAwMDAwMDc3NiAwMDAwMCBuIAowMDAwMDAxMDkyIDAwMDAwIG4gCjAwMDAwMDExNTcgMDAwMDAgbiAKMDAwMDAwMjE3MSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzxkODE0NWM0N2NjZGY4OGU2OTA0MDhkYjIxY2QyN2E0ND48ZDgxNDVjNDdjY2RmODhlNjkwNDA4ZGIyMWNkMjdhNDQ+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDcgMCBSCi9Sb290IDYgMCBSCi9TaXplIDExCj4+CnN0YXJ0eHJlZgoyOTY0CiUlRU9GCg==",
+      "pages": [
+        {
+          "number": 1,
+          "text": "ALDER CREEK  /  FIELDHOUSE\nCONSTRUCTION DOCUMENTS     |     AC-026\nMechanical equipment specification\nPart 2   /   AHU-01 air-handling unit\n2.1 ELECTRICAL\nAHU-01 supply voltage shall be 480 V.\n2.2 ENVELOPE\nAHU-01 cabinet width shall not exceed 1200 mm.\n2.3 PERFORMANCE\nAHU-01 shall deliver at least 4800 cfm at 1.5 in. w.g.\n2.4 INCLUDED ACCESSORIES\nAHU-01 shall include the freeze-stat accessory FS-2.\n2.5 SERVICE ACCESS\nAHU-01 service clearance shall be 1000 mm.\n2.6 ELECTRICAL\nAHU-01 shall use 3-phase power.\n23 73 00    /    REV 2\nFICTIONAL TRAINING PROJECT  /  NOT FOR CONSTRUCTION\nSHEET 1 OF 2\n",
+          "method": "PDF text"
+        },
+        {
+          "number": 2,
+          "text": "ALDER CREEK  /  FIELDHOUSE\nCONSTRUCTION DOCUMENTS     |     AC-026\nMechanical equipment specification\nPart 2   /   P-02 hydronic circulation pump\n2.7 CONNECTION\nP-02 outlet connection shall be 50.8 mm.\n2.8 CASING\nP-02 casing finish shall be epoxy.\n2.9 DESIGNATION\nP-02 shall be model NC-050-B.\n23 73 00    /    REV 2\nFICTIONAL TRAINING PROJECT  /  NOT FOR CONSTRUCTION\nSHEET 2 OF 2\n",
+          "method": "PDF text"
+        }
+      ]
+    },
+    {
+      "id": "df1c249d-8d98-5c51-94f8-84a2d444079e",
+      "title": "SUB-017 · Air-handling unit submittal",
+      "revision": "A",
+      "kind": "Submittal",
+      "active": true,
+      "filename": "AHU-01-submittal.pdf",
+      "mime": "application/pdf",
+      "data": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOSAwIFIgL01lZGlhQm94IFsgMCAwIDYxMiA3OTIgXSAvUGFyZW50IDggMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL0NvbnRlbnRzIDEwIDAgUiAvTWVkaWFCb3ggWyAwIDAgNjEyIDc5MiBdIC9QYXJlbnQgOCAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNiAwIG9iago8PAovUGFnZU1vZGUgL1VzZU5vbmUgL1BhZ2VzIDggMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iago3IDAgb2JqCjw8Ci9BdXRob3IgKEFsZGVyIENyZWVrIHByb2plY3QgdGVhbSBcKGZpY3Rpb25hbFwpKSAvQ3JlYXRpb25EYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL0NyZWF0b3IgKGFub255bW91cykgL0tleXdvcmRzICgpIC9Nb2REYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL1Byb2R1Y2VyIChSZXBvcnRMYWIgUERGIExpYnJhcnkgLSBcKG9wZW5zb3VyY2VcKSkgCiAgL1N1YmplY3QgKHVuc3BlY2lmaWVkKSAvVGl0bGUgKEFpci1oYW5kbGluZyB1bml0IHN1Ym1pdHRhbCkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9Db3VudCAyIC9LaWRzIFsgNCAwIFIgNSAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggOTQ0Cj4+CnN0cmVhbQpHYXRuJT8jUUgmJ1NjKVQoJEJWSE0wLUssbnI9cCZDb25QaWhHWmhjKDtXRkVaY1c0QTRVYyMzXSQ3ZlAmb28yP1JJYFVganJHaV1dVnJLYC50RzVDREZZQmhLNV5pai1qJTc/Mys1VCtWUClFPUtlXV9jJyw0MkBfZEg6bkhUO1NkUjBqaUJkVz9sTj1QV08mIl5edCctPWZBdTlaWXEwcGItSnNqcCglTCQvbDYqPVE/KzhLQyhiRyxKWW5IYUU+TT8jQihBOz9Rbz1XaUN1REBZMGBGL0xnalczYTspa2o2WCY2NiJKSiZkNmVAZ0NkJ0lAXGM2TmdrcnImLixiTy0lQCpSNCwyZy9cYFpwJiVLYC9oPkBsWzhFMFNyUldIaUI1LCk1RDRYZTRmdE9ROVdmIionOFM/QzdqOms8YF0+dGZRRWEpIjU+MyluWlo2WWB1NmpELEc9O1JIOyVgc2UhYVd1YkhDSTRxbCh0QCVAQyw2IXIuSmBfSkpvdUMoWmlYNUQxPExhJypSbDtBPnVPJGRuVTRbK0c3JGZGWWMyPCZsUW5tS2xPRk45NCojMj0/QFdFaDpLdWsjcC4rcFk2XlJWQFUzc1MvaWJEW0VqVCtXcS9UWDJGXTpzXS0ta0o1SiZdZ3U+LVEwWCtvbkNkODU6XWc+OyxNYlpWTipdRlVDJ0I+bVlpL0pvRl0/WDZTPWxlSUY4SkFRPFVRIT9ndERDV2JAZS9KPidobSJmQjhBIzAtUStmNF5AUUtuR2I+KiNOZ0s2XlVRNTRFUFJZIzF0NGZHO3IiJidiPDpga1UiSzskP2tbSEg2ISJJS1lWPkZOSUlTbDxkdS00VHE/LCtgaTghWjRURU5sZkc+T3JeQiUxJidFSVFfNzk4YVorOk9KVTAzL0dUQkk7cT5FS1NSR0JkVUgqIiptYSRdb3NmN0NbYzpBRHQyPVMjQyphRXAtcTVkbXE3Kmk3YCUlXkBEYlczN0VbKzEyMm9jW2slMGU+bjpwcCpJLWY9X0AjMkx1ZWttNTs9Q1xDX2okMS9hSzg1ZlwiPEhuSDpAc1QoYitFQzw1YicsdCk8RVM2I1VTWVxqdEVfRWEzMzxwWylPaiJqaCFjN04+cCswcUxuLlxTb0VVTGNYPDpPcmdbL3VgLTtYPl1qbSRGb0lZOkg6QDtRVUhmKjInQWFZQmshY0M3X3JhSWpYQlYvMTY3KyZyIk0lPlZGNVAuRlxOV3FjOyVxK1FHSE5+PmVuZHN0cmVhbQplbmRvYmoKMTAgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggODEyCj4+CnN0cmVhbQpHYXRuIz5Bb3VyJjtCJD8vJ19XRGVWJTRvPk1mXyYkKj06QVg9YSstT0w3ZkBfI2lDPzxJXUNfTV1KXj1VSUkiMEJFZGFqM1QmKmpKTFlUZDRqdTktYEdtbV0rO0IyKF9BITI8S3VaXUBDLDgxLS4kU0ktW0BxOTZESFJcKEVgQyxeLUlsUEc5bm5Lcz91W29hJyhWPnE0JGE0SkcoT2d0UEFlUFM9Z01OJDJZXDE0U0VbRXRfMlVTRy5yWWVnSHVGPVopcFZwXSxQWktQTWReQ2pVIyJ0NE1LTU5nO2kjJlJBX2YlckdyMFRRKnNUNGJoOlw+OG4vMVFjXTZjVSw9SmEjJ04mVE4lSU9KcGo7ZERFTmE+ITtEOy0mWlg4YiYwXGA9Z29MQ0pccGtlbGdISXE2P2JAa15SPFA/TG9jdVtZbERKW1shZVEtO3BqS1U+bEVkLy9Ib1o+OXNmajRHQD06amovXmI5W2RBckpSVDVHOm8tNzNCZT83SDdcNCQtNWFra0QyZCpXNCZXY1liLG44Pk1VJDImc0guNEplWD5YV28waHVBX1o3YjIsXi4lS2EtInRuZ2oiVSY7cGs4VXQtMV5hSSooODErWlxwU3FgdFhHKExnT1VyMmJBWSc3Xjw3dURPUlhYNSJZYUM5cUkyM1BYWVMxVmovWixNZDMnO0daPFA5OHNfQVw8cGYvXFhFOChJL3Q+IlFxQC5Lbm5zdSojKSopRSxEWzBxIVhSWVxqOCtEUDFBX25cKm5KVFBLMGlucEU5aTw5czVfbDJZZE5oPm8vJCdOR10vWmVgTmchXz1KSjVBKGhaWmIvUmxFJG03PDJxV2d1MlNvZWBXXkhMKDhCalg9PkBpcG8xP0RlN100X2U3X21nXjcoPFAjQk9ROVhHKD9RbVdIMlRCc3MsZU5kMU4/ck9yTVxcO1skMXMsOWIpTzFCTFkyLSxRakAyOiFWayY/PzNdTGMyUnFCR1JmVGpyQi9wampPQmknJUxfR1Y4SGxLOTBSVWIiNyI4PUMyPGU4YTk4VCUvLGtEWGxqXCNLRzJeYiUyZiRFRUdeVzd+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDExCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTAyIDAwMDAwIG4gCjAwMDAwMDAyMDkgMDAwMDAgbiAKMDAwMDAwMDMyMSAwMDAwMCBuIAowMDAwMDAwNTE0IDAwMDAwIG4gCjAwMDAwMDA3MDggMDAwMDAgbiAKMDAwMDAwMDc3NiAwMDAwMCBuIAowMDAwMDAxMDg1IDAwMDAwIG4gCjAwMDAwMDExNTAgMDAwMDAgbiAKMDAwMDAwMjE4NCAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzxjMzMzNzVlNDA1ZWNmODFkOTdjMmE4MmYzNzY0ZjM2Yz48YzMzMzc1ZTQwNWVjZjgxZDk3YzJhODJmMzc2NGYzNmM+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDcgMCBSCi9Sb290IDYgMCBSCi9TaXplIDExCj4+CnN0YXJ0eHJlZgozMDg3CiUlRU9GCg==",
+      "pages": [
+        {
+          "number": 1,
+          "text": "ALDER CREEK  /  FIELDHOUSE\nCONSTRUCTION DOCUMENTS     |     AC-026\nAir-handling unit submittal\nConfiguration selection   /   Proposed equal\nIDENTIFICATION\nManufacturer: Cairn Airworks. Submitted model: CA-48-LV.\nELECTRICAL\nCA-48-LV supply voltage: 208 V. Power: 3-phase.\nDIMENSIONS\nCA-48-LV cabinet width: 1300 mm.\nPERFORMANCE\nCA-48-LV airflow: 4800 cfm. Rating condition was not supplied.\nCONFIGURATION\nCA-48-LV selected options: drain kit DK-1.\nSERVICE ACCESS\nCA-48-LV service clearance: 1000 mm.\nSUB-017    /    REV A\nFICTIONAL TRAINING PROJECT  /  NOT FOR CONSTRUCTION\nSHEET 1 OF 2\n",
+          "method": "PDF text"
+        },
+        {
+          "number": 2,
+          "text": "ALDER CREEK  /  FIELDHOUSE\nCONSTRUCTION DOCUMENTS     |     AC-026\nAir-handling unit submittal\nManufacturer catalog   /   Configurable family\nOPTIONAL ACCESSORIES\nFS-2 freeze-stat is a catalog option, supplied only when selected.\nFAMILY VARIATION\nCA-48-HV supply voltage: 480 V. Separate electrical configuration.\nMANUFACTURER STATEMENT\nCairn Airworks states that the CA-48 family meets the specification.\nSUB-017    /    REV A\nFICTIONAL TRAINING PROJECT  /  NOT FOR CONSTRUCTION\nSHEET 2 OF 2\n",
+          "method": "PDF text"
+        }
+      ]
+    },
+    {
+      "id": "6ff89fce-f1b0-5ddd-ab91-75aea355e6fb",
+      "title": "SUB-012 · Hydronic pump data sheet",
+      "revision": "C",
+      "kind": "Submittal",
+      "active": true,
+      "filename": "P-02-submittal.pdf",
+      "mime": "application/pdf",
+      "data": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOCAwIFIgL01lZGlhQm94IFsgMCAwIDYxMiA3OTIgXSAvUGFyZW50IDcgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyA3IDAgUiAvVHlwZSAvQ2F0YWxvZwo+PgplbmRvYmoKNiAwIG9iago8PAovQXV0aG9yIChBbGRlciBDcmVlayBwcm9qZWN0IHRlYW0gXChmaWN0aW9uYWxcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDAwMDEwMTAwMDAwMCswMCcwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDAwMDEwMTAwMDAwMCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlIChIeWRyb25pYyBwdW1wIGRhdGEgc2hlZXQpIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ291bnQgMSAvS2lkcyBbIDQgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDY5Nwo+PgpzdHJlYW0KR2F0biM/WjJEZidaSnUkLkYtc1NXQGcoZUorQW4nZHB1KlshamQqOk9IdF9nUSZvXkZwPktjcTheZlB0PFtoLlYvOFVyKkomaDhaWV1RWTs/YFxmb0tyXjtlMThrcDktUUhrMldDRmhzM01kYyZBJSNjL0xpIUlFQShdUnRDOyYvLyFmbC11XENfS3Q/JlouRERMMGs+MS9RLiJaOV83Y1YqZWVKSy5EPkoyKk9hczJfbVtcOEdPIjEhbENAcWhiPCZdUShPYiE2PHQiKF0qcytfQithVHNVLnFUUipiOW1fOGxfI1hDKTA9TE0xYi5pN09nayRyQSI2clw/cVdFJ11VNGZKVlZXKjRxbSE2T2xIY15ITVkjKDFqLUBFaik0Z09BX3VTJTRxcEhfUUtPN2ZJZ1BbUDBKKVAmX1I/RCM3OV9aLU4pLDZkSj9VWjBOdEdYS2lAWTwoVzoqaCxgVCksUzhvZ3NDWDpzKGRDQyQ4cjsyJys2SkNXa2QsPSRvZ1lLdWtGZz9WWi9NL3ReRk1qay5ELTtiT1IhZ1AmZTNKJSMmKmtaRmBPaDEmOz85UEs5WCppPV8yVDk5ZVc3aCprV3JjXzsvIWdEJ21gMm5UZ0w/Il5aUmktSF8mKVlDQHRbPj9OVGlvRjBMZyQtVWBPL2AwJUNna1opUS4sNl9gOEE8Ukc6J2U5LTcmYGFDNFwmJkRLTCphWG9RITctKUVocU05ajk7Z3Mqa0pJQmBeYj43cT1sM15oZiZjVTZOOGgsPHJVYyFGKnVwKDFZUW9BdW1mMDdqXVdXdSZHKCIpaC0sWDRcLC81QElNdSdTUFtRVzhSV21rUGhQdFxQcmQ0TidZbko8JmtVRS47XEBCPCxfOys1Z1BCSjFnJTczKTtpaWArJzwxKEhVMjJJUS5jcHI2R1R+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDkKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMDIgMDAwMDAgbiAKMDAwMDAwMDIwOSAwMDAwMCBuIAowMDAwMDAwMzIxIDAwMDAwIG4gCjAwMDAwMDA1MTQgMDAwMDAgbiAKMDAwMDAwMDU4MiAwMDAwMCBuIAowMDAwMDAwODg4IDAwMDAwIG4gCjAwMDAwMDA5NDcgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8YjIwN2IxOTA3YzJhMmM3ZjA3MzZkOWJmOWM0NjFkZTQ+PGIyMDdiMTkwN2MyYTJjN2YwNzM2ZDliZjljNDYxZGU0Pl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyA2IDAgUgovUm9vdCA1IDAgUgovU2l6ZSA5Cj4+CnN0YXJ0eHJlZgoxNzM0CiUlRU9GCg==",
+      "pages": [
+        {
+          "number": 1,
+          "text": "ALDER CREEK  /  FIELDHOUSE\nCONSTRUCTION DOCUMENTS     |     AC-026\nHydronic pump data sheet\nFinal selection   /   NC-050-B\nMANUFACTURER\nManufacturer: Norvale Fluid. Submitted model: NC-050-B.\nOUTLET\nNC-050-B outlet connection: 2 in.\nFINISH\nNC-050-B casing finish: epoxy.\nSUB-012    /    REV C\nFICTIONAL TRAINING PROJECT  /  NOT FOR CONSTRUCTION\nSHEET 1 OF 1\n",
+          "method": "PDF text"
+        }
+      ]
+    },
+    {
+      "id": "875d5ba8-6d9d-52da-a77d-955c6edc4953",
+      "title": "AD-003 · Recorded cabinet deviation",
+      "revision": "1",
+      "kind": "Accepted deviation",
+      "active": true,
+      "filename": "AD-003.pdf",
+      "mime": "application/pdf",
+      "data": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOCAwIFIgL01lZGlhQm94IFsgMCAwIDYxMiA3OTIgXSAvUGFyZW50IDcgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyA3IDAgUiAvVHlwZSAvQ2F0YWxvZwo+PgplbmRvYmoKNiAwIG9iago8PAovQXV0aG9yIChBbGRlciBDcmVlayBwcm9qZWN0IHRlYW0gXChmaWN0aW9uYWxcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDAwMDEwMTAwMDAwMCswMCcwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDAwMDEwMTAwMDAwMCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlIChSZWNvcmRlZCBjYWJpbmV0IGRldmlhdGlvbikgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago3IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgNCAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNzM1Cj4+CnN0cmVhbQpHYXRuIz9aMkRmJ1pKdSQuRi1zUy9acnFFSWleQ2JnMic/Wl50Q2RvQTc4Kkk3J2ZwYHA+TDQ4LXU3ODQ+LFF0Ki9BVUgqb0NLWHNKQz8rOlplLD9KJTUsWyY2R2ZmSD5pcm1zVSE4LFhja1JgKVBMPDtgIkVWJ1shZj8nXz9xNEZMV1NsL05jVVVvQ0ZZUCFGXSc2NzFQUnVVV2IiZHVSTUN1MUpeZk1dJygybFtrPUpwc1FYWmxsUl5qKVRPblRELllvTlJdZDBHaVFyMlQqbyxFPkcnQ0ZJNyVGPzhiRjxSN1MzV1IzWmpsOFtPbExcXU4zKV5bLSJVJUN1KlBgSF1DPms9OkNmXi9YSTMsTDlGTEZCVEgmWlJoRmtvJD5qaGdnYUxEPFZhQS9HPkI1QkA9QkViU2soS1dVOk1Xcz1COmZTYEIpbVY3RDsmYmRpWy0uMV8wLCpjaC5IRCtAOy1RXT4vUG06P2BMYUAyamJrRDR1QC9YdT0/Kl1tbGQ4SE88SG9zKWNiPzMhPSpEK25PIVdiaF4xSTdaa0Q+M151NFRvR0pbZSk+RC9UbykmZVZNUDErTyZFQSdrakooZ2I/UzIiZmU+MjtJTnBSVjQvYjVWYV5bNm01V2MkMjVvYk4sa21NP0Y0YDhFblo/K2c6X2pUW1g/LzRzZyonYCE1R0VKMFQ3Q1UyZEo4USJCMWMwWnNTaDwpYjkmRmYvaSFOZlovSkspYSE/MGBuMWo0QGYhRnRHXFNSTiwyPC5HblE2J2w/VD9MWklAZWxhaidFO0RDI1hPbF8jRTBfQ25eQmM3RGopRzokY2JbNWJrbUlMPXQ0KWsiXmFsZGkiMC01MCVUXi0tYXFAZ2VHJyRrJC8qMzFvZmZKLD1SX1BFc0tIbnJJUjlxJElWT2czWDNgKmYrXk4uIU1xTnJxTzkuYG4rQXApLkpvPi41VDtuUE5tOHIhIXBLRU9sfj5lbmRzdHJlYW0KZW5kb2JqCnhyZWYKMCA5CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTAyIDAwMDAwIG4gCjAwMDAwMDAyMDkgMDAwMDAgbiAKMDAwMDAwMDMyMSAwMDAwMCBuIAowMDAwMDAwNTE0IDAwMDAwIG4gCjAwMDAwMDA1ODIgMDAwMDAgbiAKMDAwMDAwMDg5MCAwMDAwMCBuIAowMDAwMDAwOTQ5IDAwMDAwIG4gCnRyYWlsZXIKPDwKL0lEIApbPDQ5M2QwN2RlOWY3M2Q3ODQxM2M0NjM0OWEyNmEwOTlmPjw0OTNkMDdkZTlmNzNkNzg0MTNjNDYzNDlhMjZhMDk5Zj5dCiUgUmVwb3J0TGFiIGdlbmVyYXRlZCBQREYgZG9jdW1lbnQgLS0gZGlnZXN0IChvcGVuc291cmNlKQoKL0luZm8gNiAwIFIKL1Jvb3QgNSAwIFIKL1NpemUgOQo+PgpzdGFydHhyZWYKMTc3NAolJUVPRgo=",
+      "pages": [
+        {
+          "number": 1,
+          "text": "ALDER CREEK  /  FIELDHOUSE\nCONSTRUCTION DOCUMENTS     |     AC-026\nRecorded cabinet deviation\nRecorded decision   /   Mechanical coordination\nACCEPTED DIMENSION\nAHU-01 cabinet width of 1300 mm is accepted for room 1.14.\nSCOPE\nThis decision covers cabinet width only.\nRECORD\nMira Cole, fictional authorized reviewer. Recorded 2026-05-27.\nAD-003    /    REV 1\nFICTIONAL TRAINING PROJECT  /  NOT FOR CONSTRUCTION\nSHEET 1 OF 1\n",
+          "method": "PDF text"
+        }
+      ]
+    },
+    {
+      "id": "614fa7ef-43a5-54a3-8faf-5bb27318071c",
+      "title": "A-02 · Mechanical addendum",
+      "revision": "1",
+      "kind": "Addendum",
+      "active": true,
+      "filename": "A-02.pdf",
+      "mime": "application/pdf",
+      "data": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOCAwIFIgL01lZGlhQm94IFsgMCAwIDYxMiA3OTIgXSAvUGFyZW50IDcgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyA3IDAgUiAvVHlwZSAvQ2F0YWxvZwo+PgplbmRvYmoKNiAwIG9iago8PAovQXV0aG9yIChBbGRlciBDcmVlayBwcm9qZWN0IHRlYW0gXChmaWN0aW9uYWxcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDAwMDEwMTAwMDAwMCswMCcwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDAwMDEwMTAwMDAwMCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlIChNZWNoYW5pY2FsIGFkZGVuZHVtKSAvVHJhcHBlZCAvRmFsc2UKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0NvdW50IDEgL0tpZHMgWyA0IDAgUiBdIC9UeXBlIC9QYWdlcwo+PgplbmRvYmoKOCAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCA1OTYKPj4Kc3RyZWFtCkdhc2JXNiQmTUwnU1ByUydtamFRQGcqMGxpOTRRL1ZLSk82RXBrWCUwY19DPU5HbmRjJ2FlciNtIStEIiheP10mXiJwLm8zK2MkNzAsaWI3aUk0J1kpOlRHTyw5Rz5BO0dEclxIQlxVVk40R0k0K0tpVjdKNzhJP0MhQk1rMy4sZWcoWUVNPm1qODZJUUomWjIjM287NSlmWHBrKkBlWiUiOnExRUklJTIiMS4uOXRxJV5DRSg5cSxoUWckUHRUOnBeI2gkbG1PJVJcRVw4OHNSUCcnYj5mMkcwMDxBYTtuK0JuQ1VLWGUwLXVFcUlzKkhfM2AqTFxbXGAycS89YCkiJFdGOjlILDwiaDE+I0ZLc1QtPE8mTy4uOC9LX2E2JDpCTCJZb3NoQ0lwTj1QKC1iTjg0b24qbUNZX2VEU05dQzdoMkwrMC9iLkRTKi5gK2FkJ15PRlcpIkErVG5xZ0gxVF5SXTVzbixHUDhVU3BkVyQ6SlFlLEljNT5aRFNBJ0lyTU1kQVJnazQoXWlXN1xdcnBAImBRQC1UWGxoXlNEPWUrWCI3WzpsamEtMmcqLVJnXzdiJjpJWi4uRiFYcSJgVTZEPS1aWzVFRFctQT0rIkY/Pksibk9ITiNTTSY9JlBlJjJPSW0tXFVuZ0Fnay1hYD0+OlJKZz1iPlVKTDQiIlMwNDZXTFkybSUxLWI/O2JBXCRIZksyTiY1WS5fXUtZKEUiW0Y6L1pkN0M0O1VLYG01JSsrWlhWIm4iJzx1UVchT0hsL0pkIzlgPitHQSspOH4+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgOQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNjEgMDAwMDAgbiAKMDAwMDAwMDEwMiAwMDAwMCBuIAowMDAwMDAwMjA5IDAwMDAwIG4gCjAwMDAwMDAzMjEgMDAwMDAgbiAKMDAwMDAwMDUxNCAwMDAwMCBuIAowMDAwMDAwNTgyIDAwMDAwIG4gCjAwMDAwMDA4ODMgMDAwMDAgbiAKMDAwMDAwMDk0MiAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzxhYjExYzRhNWFlNzU1YzNmMTdiNjU0N2VlYWRjMDU4MT48YWIxMWM0YTVhZTc1NWMzZjE3YjY1NDdlZWFkYzA1ODE+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDYgMCBSCi9Sb290IDUgMCBSCi9TaXplIDkKPj4Kc3RhcnR4cmVmCjE2MjgKJSVFT0YK",
+      "pages": [
+        {
+          "number": 1,
+          "text": "ALDER CREEK  /  FIELDHOUSE\nCONSTRUCTION DOCUMENTS     |     AC-026\nMechanical addendum\nBulletin 02   /   Air-handling equipment\nLISTING\nAHU-01 shall include a listing certificate for the submitted model.\nA-02    /    REV 1\nFICTIONAL TRAINING PROJECT  /  NOT FOR CONSTRUCTION\nSHEET 1 OF 1\n",
+          "method": "PDF text"
+        }
+      ]
+    },
+    {
+      "id": "c6002879-60ad-5dba-8d75-e01c4a04c945",
+      "title": "RFI-019 · Recorded clarification",
+      "revision": "1",
+      "kind": "Clarification",
+      "active": true,
+      "filename": "RFI-019.pdf",
+      "mime": "application/pdf",
+      "data": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOCAwIFIgL01lZGlhQm94IFsgMCAwIDYxMiA3OTIgXSAvUGFyZW50IDcgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyA3IDAgUiAvVHlwZSAvQ2F0YWxvZwo+PgplbmRvYmoKNiAwIG9iago8PAovQXV0aG9yIChBbGRlciBDcmVlayBwcm9qZWN0IHRlYW0gXChmaWN0aW9uYWxcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDAwMDEwMTAwMDAwMCswMCcwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDAwMDEwMTAwMDAwMCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlIChSZWNvcmRlZCBjbGFyaWZpY2F0aW9uKSAvVHJhcHBlZCAvRmFsc2UKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0NvdW50IDEgL0tpZHMgWyA0IDAgUiBdIC9UeXBlIC9QYWdlcwo+PgplbmRvYmoKOCAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCA2OTAKPj4Kc3RyZWFtCkdhdG4jPyNRMmQoa3FHTS8nZDZXV0BnKXJPMzxLTDJIcEEnMzRodENCcF1OaEo2J0E5Ty5VRFVSUFwwUzhIZkUnSkJyTWVqNEMwNG9NKlJkP05YWFxtTk4iXCs6RCMkMzA0ZFozP1ZBXDshTlplQW9lYDxmRz00MEw/PDJIbCk+YGFFOmtMLjZfZEs1JSgoXSVvaUVCWjVWNDUlRyZtRjJoKVg0UjQ8P2JqblMncyNNJWpBSmAmSFRhTHJObVpIOlZZOXBeSHMrbm4naGdZOnFZVihAYSUsZzRcMjo1ck1FcjlXIy1tTmZ0PFQsYjA5IVotOlIlXldnZzpoSEosZG8hamorUVxXdUZUNWVtM09tQCFzU1o5Pj8oMkFESjIvZ1gzYmlgODc9NkY7Q0dlXUdgcDJcdTE7a144PjUmVz9bO0RnLyQrQkJ1XClEL11qPz5JVGVIPmMyNmNaTT5XaW1ZXU5GPlZtW0hWIUQ3P0dQRGEtWCkuTE5aInNcJTFfPlMkSUBmVj5sViJacSRocjUoRUYoXUVtOW5bQ0FvcSQ9XG8jYGtnUS01JWZKcWRxanBaVjJZQl9SOyE9MlBsNCQhb2BdPzk6VixBPWtdJVIpUjNtVGtzbVZ1TlVTUi5LUVxMPlUlbmZOaCNWUWFYXU8kOCgrR1Bwaj5NSlQ7XjwkN0FsM1FqU3RQdGQ2KFtWcUwlW0A9YUInZk4pPz8xTEFwZj5tQHJsRDY+PktCOWJiVUpfaWhIKjAlRGZFbk9saj9AWmFZXSREU0U7R28iXnRKLywxYEc3VDFyLTkjT2MjZChrPHVJbls7QC0nTlFuJTo6KkEkRTMkLS03UiY3dSwmUEFmPS1QQjpOJiJLRWRpUkROb2FkR1Mmaz41WF0rQFE1YU0sI1A8aSIkLEY2OGV+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDkKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMDIgMDAwMDAgbiAKMDAwMDAwMDIwOSAwMDAwMCBuIAowMDAwMDAwMzIxIDAwMDAwIG4gCjAwMDAwMDA1MTQgMDAwMDAgbiAKMDAwMDAwMDU4MiAwMDAwMCBuIAowMDAwMDAwODg2IDAwMDAwIG4gCjAwMDAwMDA5NDUgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8Njk2Y2Q1ZGI2MjM1MmRhZTUyYmJkMWJjNWRjMGYwNjk+PDY5NmNkNWRiNjIzNTJkYWU1MmJiZDFiYzVkYzBmMDY5Pl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyA2IDAgUgovUm9vdCA1IDAgUgovU2l6ZSA5Cj4+CnN0YXJ0eHJlZgoxNzI1CiUlRU9GCg==",
+      "pages": [
+        {
+          "number": 1,
+          "text": "ALDER CREEK  /  FIELDHOUSE\nCONSTRUCTION DOCUMENTS     |     AC-026\nRecorded clarification\nReturn to supplier   /   Electrical coordination\nQUESTION\nProvide the electrical selection sheet for the exact submitted suffix.\nRESPONSE STATUS\nSupplier response pending. No electrical deviation has been accepted.\nRFI-019    /    REV 1\nFICTIONAL TRAINING PROJECT  /  NOT FOR CONSTRUCTION\nSHEET 1 OF 1\n",
+          "method": "PDF text"
+        }
+      ]
+    }
+  ],
+  "imports": [
+    {
+      "id": "166f28c8-08ce-5f3e-ab13-42292c8836a4",
+      "title": "Original procurement register",
+      "filename": "Alder-Creek-procurement.xlsx",
+      "sheet": "Procurement log",
+      "header": 2,
+      "data": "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",
+      "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "importedAt": "2026-06-01T07:00:00Z",
+      "summary": {
+        "imported": 8
+      },
+      "issues": []
+    }
+  ],
+  "attachments": [],
+  "requirements": [
+    {
+      "id": "2fc613ca-a830-543a-8e31-2917fa8dc5e0",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Supply voltage",
+      "value": "480",
+      "unit": "V",
+      "operator": "eq",
+      "condition": "",
+      "citation": {
+        "documentId": "68d1c31b-b7d0-56d3-b301-b0bc1f94a290",
+        "page": 1,
+        "excerpt": "AHU-01 supply voltage shall be 480 V.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "82869947-6e17-5412-aff1-5acbe397708a",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Cabinet width",
+      "value": "1200",
+      "unit": "mm",
+      "operator": "max",
+      "condition": "",
+      "citation": {
+        "documentId": "68d1c31b-b7d0-56d3-b301-b0bc1f94a290",
+        "page": 1,
+        "excerpt": "AHU-01 cabinet width shall not exceed 1200 mm.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "54f80bfd-cad7-5313-8726-6ae77705f81c",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Airflow",
+      "value": "4800",
+      "unit": "cfm",
+      "operator": "min",
+      "condition": "1.5 in. w.g.",
+      "citation": {
+        "documentId": "68d1c31b-b7d0-56d3-b301-b0bc1f94a290",
+        "page": 1,
+        "excerpt": "AHU-01 shall deliver at least 4800 cfm at 1.5 in. w.g.",
+        "method": "PDF text"
+      },
+      "performance": true
+    },
+    {
+      "id": "cdc05ad4-0c74-5a03-900f-4b161dba6920",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Freeze-stat",
+      "value": "FS-2",
+      "unit": "",
+      "operator": "eq",
+      "condition": "",
+      "citation": {
+        "documentId": "68d1c31b-b7d0-56d3-b301-b0bc1f94a290",
+        "page": 1,
+        "excerpt": "AHU-01 shall include the freeze-stat accessory FS-2.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "85cf1908-c21f-55e9-b539-67d3b11345de",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Service clearance",
+      "value": "1000",
+      "unit": "mm",
+      "operator": "eq",
+      "condition": "",
+      "citation": {
+        "documentId": "68d1c31b-b7d0-56d3-b301-b0bc1f94a290",
+        "page": 1,
+        "excerpt": "AHU-01 service clearance shall be 1000 mm.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "d606b72d-25ba-52d5-b66d-4280e06d0956",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Service clearance",
+      "value": "900",
+      "unit": "mm",
+      "operator": "eq",
+      "condition": "",
+      "citation": {
+        "documentId": "3f9545a5-362e-54c9-8509-e2b14689d2e4",
+        "page": 1,
+        "excerpt": "AHU-01 service clearance shall be 900 mm.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "c0d8caee-98ab-58ca-b05f-ba6d79bbef0c",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Power phase",
+      "value": "3-phase",
+      "unit": "",
+      "operator": "eq",
+      "condition": "",
+      "citation": {
+        "documentId": "68d1c31b-b7d0-56d3-b301-b0bc1f94a290",
+        "page": 1,
+        "excerpt": "AHU-01 shall use 3-phase power.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "eb0eb5ed-3cb6-55a3-b3d8-19561bc978e7",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Listing certificate",
+      "value": "Provided",
+      "unit": "",
+      "operator": "eq",
+      "condition": "",
+      "citation": {
+        "documentId": "614fa7ef-43a5-54a3-8faf-5bb27318071c",
+        "page": 1,
+        "excerpt": "AHU-01 shall include a listing certificate for the submitted model.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "a237b1f7-3a7f-530d-b15c-400f877471f9",
+      "itemId": "882000e3-97ed-5d86-8781-6356de8e03d2",
+      "key": "Outlet connection",
+      "value": "50.8",
+      "unit": "mm",
+      "operator": "eq",
+      "condition": "",
+      "citation": {
+        "documentId": "68d1c31b-b7d0-56d3-b301-b0bc1f94a290",
+        "page": 2,
+        "excerpt": "P-02 outlet connection shall be 50.8 mm.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "cf5df288-9070-530b-95bf-2947726a0b9c",
+      "itemId": "882000e3-97ed-5d86-8781-6356de8e03d2",
+      "key": "Casing finish",
+      "value": "epoxy",
+      "unit": "",
+      "operator": "eq",
+      "condition": "",
+      "citation": {
+        "documentId": "68d1c31b-b7d0-56d3-b301-b0bc1f94a290",
+        "page": 2,
+        "excerpt": "P-02 casing finish shall be epoxy.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "0d0fa658-578f-5074-b883-e8725a69fd75",
+      "itemId": "882000e3-97ed-5d86-8781-6356de8e03d2",
+      "key": "Model",
+      "value": "NC-050-B",
+      "unit": "",
+      "operator": "eq",
+      "condition": "",
+      "citation": {
+        "documentId": "68d1c31b-b7d0-56d3-b301-b0bc1f94a290",
+        "page": 2,
+        "excerpt": "P-02 shall be model NC-050-B.",
+        "method": "PDF text"
+      }
+    }
+  ],
+  "characteristics": [
+    {
+      "id": "ffdca318-0a18-5e1f-9436-f40aef036ef8",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Supply voltage",
+      "value": "208",
+      "unit": "V",
+      "condition": "",
+      "model": "CA-48-LV",
+      "selected": true,
+      "citation": {
+        "documentId": "df1c249d-8d98-5c51-94f8-84a2d444079e",
+        "page": 1,
+        "excerpt": "CA-48-LV supply voltage: 208 V.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "b31f4ac9-532c-55dd-8fc0-8cd55ff30fa7",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Supply voltage",
+      "value": "480",
+      "unit": "V",
+      "condition": "",
+      "model": "CA-48-HV",
+      "selected": true,
+      "citation": {
+        "documentId": "df1c249d-8d98-5c51-94f8-84a2d444079e",
+        "page": 2,
+        "excerpt": "CA-48-HV supply voltage: 480 V.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "069f4fe2-5886-5484-b360-4bf9b971c9c9",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Cabinet width",
+      "value": "1300",
+      "unit": "mm",
+      "condition": "",
+      "model": "CA-48-LV",
+      "selected": true,
+      "citation": {
+        "documentId": "df1c249d-8d98-5c51-94f8-84a2d444079e",
+        "page": 1,
+        "excerpt": "CA-48-LV cabinet width: 1300 mm.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "805b2b56-b69f-514f-ba1d-898b6a728ed0",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Airflow",
+      "value": "4800",
+      "unit": "cfm",
+      "condition": "",
+      "model": "CA-48-LV",
+      "selected": true,
+      "citation": {
+        "documentId": "df1c249d-8d98-5c51-94f8-84a2d444079e",
+        "page": 1,
+        "excerpt": "CA-48-LV airflow: 4800 cfm. Rating condition was not supplied.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "3df3744d-884a-5e2c-8cb5-86eaa599805b",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Freeze-stat",
+      "value": "FS-2",
+      "unit": "",
+      "condition": "",
+      "model": "CA-48-LV",
+      "selected": false,
+      "citation": {
+        "documentId": "df1c249d-8d98-5c51-94f8-84a2d444079e",
+        "page": 2,
+        "excerpt": "FS-2 freeze-stat is a catalog option, supplied only when selected.",
+        "method": "PDF text"
+      },
+      "option": "FS-2"
+    },
+    {
+      "id": "1edca205-1f9f-5f9f-9697-442833270c98",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Service clearance",
+      "value": "1000",
+      "unit": "mm",
+      "condition": "",
+      "model": "CA-48-LV",
+      "selected": true,
+      "citation": {
+        "documentId": "df1c249d-8d98-5c51-94f8-84a2d444079e",
+        "page": 1,
+        "excerpt": "CA-48-LV service clearance: 1000 mm.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "4ecd9224-4e4e-54fa-a9c7-1da9570e2763",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "key": "Power phase",
+      "value": "3-phase",
+      "unit": "",
+      "condition": "",
+      "model": "CA-48-LV",
+      "selected": true,
+      "citation": {
+        "documentId": "df1c249d-8d98-5c51-94f8-84a2d444079e",
+        "page": 1,
+        "excerpt": "CA-48-LV supply voltage: 208 V. Power: 3-phase.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "5d9812de-2e2c-5de8-bdea-ff9f672e548b",
+      "itemId": "882000e3-97ed-5d86-8781-6356de8e03d2",
+      "key": "Outlet connection",
+      "value": "2",
+      "unit": "in",
+      "condition": "",
+      "model": "NC-050-B",
+      "selected": true,
+      "citation": {
+        "documentId": "6ff89fce-f1b0-5ddd-ab91-75aea355e6fb",
+        "page": 1,
+        "excerpt": "NC-050-B outlet connection: 2 in.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "19fa26f4-9d00-5b39-abb6-eb13984cc024",
+      "itemId": "882000e3-97ed-5d86-8781-6356de8e03d2",
+      "key": "Casing finish",
+      "value": "epoxy",
+      "unit": "",
+      "condition": "",
+      "model": "NC-050-B",
+      "selected": true,
+      "citation": {
+        "documentId": "6ff89fce-f1b0-5ddd-ab91-75aea355e6fb",
+        "page": 1,
+        "excerpt": "NC-050-B casing finish: epoxy.",
+        "method": "PDF text"
+      }
+    },
+    {
+      "id": "3e397f64-cece-57e1-adce-26ce2f8c68cf",
+      "itemId": "882000e3-97ed-5d86-8781-6356de8e03d2",
+      "key": "Model",
+      "value": "NC-050-B",
+      "unit": "",
+      "condition": "",
+      "model": "NC-050-B",
+      "selected": true,
+      "citation": {
+        "documentId": "6ff89fce-f1b0-5ddd-ab91-75aea355e6fb",
+        "page": 1,
+        "excerpt": "Submitted model: NC-050-B.",
+        "method": "PDF text"
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Accepted deviation",
+      "reviewer": "Mira Cole",
+      "explanation": "AD-003 accepts the 1300 mm cabinet width in room 1.14. Electrical selection remains open.",
+      "date": "2026-05-27",
+      "id": "53a27d37-85c0-40b9-8de7-1bd2a45af370",
+      "itemId": "6a9ab0a6-3a1a-535c-a326-30c6b3e707e1",
+      "citation": {
+        "documentId": "875d5ba8-6d9d-52da-a77d-955c6edc4953",
+        "title": "AD-003 · Recorded cabinet deviation",
+        "revision": "1",
+        "page": 1,
+        "excerpt": "AHU-01 cabinet width of 1300 mm is accepted for room 1.14.",
+        "method": "PDF text"
+      },
+      "fingerprint": "b6511a6b98a86da40d4ddb4bdfc7bd5bbda189ffd62af9ad5b1dffa79e18ae5d"
+    }
+  ]
+}
