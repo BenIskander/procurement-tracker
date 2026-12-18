@@ -1,14 +1,14 @@
 # Procurement Tracker
 
-A local construction procurement register and submittal review desk for superintendents, project managers and procurement coordinators. Open the action queue to see who owes the next action, when the supplier expects delivery, and which submitted product characteristics still need evidence.
+A local construction procurement register and submittal review desk for superintendents, project managers and procurement coordinators. Work from the register to follow up with suppliers, then open a finding to read its requirement, product evidence and reviewer decision alongside the source page.
 
-**Current release v0.2.0** · Maintained by Ben Iskander · MIT license · [BenIskander/procurement-tracker](https://github.com/BenIskander/procurement-tracker)
+**Current release v0.2.1** · Maintained by Ben Iskander · MIT license · [Download a release](https://github.com/BenIskander/procurement-tracker/releases)
 
-![The Alder Creek action board with overdue actions, forecasts and the procurement queue](docs/screenshots/action-board.png)
+![The Alder Creek procurement register with filters, column controls and written timing statuses](docs/screenshots/workspace/register.png)
 
 ## Run the application
 
-Unzip a release into its own folder. Windows users with a prepared Python environment can double-click **Start.cmd**. It detects a project virtual environment, a compatible installed Python, or the locally installed Codex Python runtime. The launcher opens the dashboard in your browser. The terminal stays open while you work.
+Unzip a release into its own folder. Windows users with a prepared Python environment can double-click **Start.cmd**. It detects a project virtual environment, a compatible installed Python, or the locally installed Codex Python runtime. The launcher opens the register in your browser. The terminal stays open while you work.
 
 For a fresh Windows installation, install Python 3.11 or later, open PowerShell in the extracted folder and run:
 
@@ -32,11 +32,11 @@ An optional offline wheel kit is available for Windows x64 with CPython 3.12. It
 
 ## Field workflow
 
-1. The fictional **Alder Creek Fieldhouse** opens immediately. The sample report date is June 1, 2026. For live work choose **Project settings → New project**. A blank fixed report date uses the computer's local date.
+1. The fictional **Alder Creek Fieldhouse** opens immediately. The sample report date is June 1, 2026. Use the project selector to create a project for live work. A blank fixed report date in Settings uses the computer's local date.
 2. Choose **Import log** and select an XLSX or CSV. Choose the sheet and header row, inspect the raw cells and map each source column. The sample workbook has its headers on **row 2** of **Procurement log**. Apply the proposed changes after reviewing rejected rows and correction messages.
-3. Use the action queue, risk filters, project selector and searchable procurement log. Open an item to read the reason behind each flag and its responsible party. **Edit item** records actual dates, follow-ups, planning allowances, product identity and field notes. The edit form also assigns applicable revisions.
-4. In **Submittal reviews**, open an item and inspect the source behind each comparison. Use the document library to add revisions and the evidence form to select a page, quote an excerpt, and enter a characteristic. Check the exact model and selected options on product evidence. A reviewer can record a dated decision with a source and explanation.
-5. Open **Reports & exports** for the updated Excel log, CSV, meeting PDF and item-specific review PDF. Register exports use the active project and filters. The dashboard action queue focuses on outstanding flagged items; an unfiltered meeting report includes the full project. Excel includes a report context sheet. CSV includes report context columns. Dangerous CSV prefixes receive an apostrophe; XLSX cells store imported text as literal strings.
+3. Use **Procurement** to search, filter, choose columns and save a view for the project in this browser. Select an item to see its milestones, owner, next action, documents, findings and notes in the side panel. Close the panel to return to the same register position. **Overview** shows the action queue and explains timing flags.
+4. In **Submittal Review**, select a finding on the left, inspect its source in the center and read the comparison and decisions on the right. Adjust the pane widths for the drawing or excerpt you are reading. Use **Documents** to add revisions. Evidence entry records the exact page, excerpt, characteristic, model and selected options. A reviewer can record a dated decision with supporting evidence.
+5. Use **Export** in the register or open **Reports** for the updated Excel log, CSV, meeting PDF and item-specific review PDF. Register exports use the active project and filters. An unfiltered meeting report includes all project items. Excel includes a report context sheet and CSV includes context columns. Formula-like CSV prefixes receive an apostrophe. XLSX stores imported text as literal strings.
 6. Download a **project backup** after a meeting. Restore previews the project and requests confirmation, then creates a separate local copy with its complete source files and decision history.
 
 ## Planning conventions
@@ -70,11 +70,11 @@ For an upgrade, download the v0.1 project backup, open v0.2, then restore the ba
 ## Repository and verification
 
 - [Five-minute demonstration](docs/DEMO.md)
-- [Product comparison screen](docs/screenshots/submittal-review.png)
+- [Item detail panel](docs/screenshots/workspace/item-panel.png) and [submittal comparison workspace](docs/screenshots/workspace/review.png)
 - [Sample spreadsheet and source documents](samples/)
-- [Verification results and independent fixtures](docs/VERIFICATION.md)
+- [Interface verification](docs/INTERFACE-VERIFICATION.md) and [baseline verification](docs/VERIFICATION.md)
 - [Scope and future releases](ROADMAP.md)
 - [Integration contract](CONTRACT.md)
-- [Release packages](releases/) and [license notices](THIRD-PARTY.md)
+- [Release notes](CHANGELOG.md), [release packages](https://github.com/BenIskander/procurement-tracker/releases) and [license notices](THIRD-PARTY.md)
 
 Run `python -m unittest discover -s tests -p "*test*.py" -v` with the verification dependencies installed. See the verification report for the environment, optional OCR, independent document readers and browser instructions. To create release archives from the source checkout run `python tools/package_releases.py`.

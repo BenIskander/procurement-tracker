@@ -1,0 +1,92 @@
+name: Procurement Tracker checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Fetch and verify released fixtures and offline dependencies
+        shell: pwsh
+        run: |
+          $base = 'https://github.com/BenIskander/procurement-tracker/releases/download'
+          $assets = @{
+            'procurement-tracker-0.1.0.zip' = 'v0.1.0'
+            'procurement-tracker-0.2.0.zip' = 'v0.2.0'
+            'procurement-tracker-win64-py312-wheels.zip' = 'v0.2.0'
+          }
+          $manifest = @{}
+          foreach ($line in Get-Content releases/SHA256SUMS.txt) {
+            if ($line -match '^([0-9a-f]{64})\s+(\S+)$') { $manifest[$Matches[2]] = $Matches[1] }
+          }
+          foreach ($name in $assets.Keys) {
+            $zip = Join-Path releases $name
+            Invoke-WebRequest -Uri "$base/$($assets[$name])/$name" -OutFile $zip -MaximumRetryCount 3
+            if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $manifest[$name]) {
+              throw "Unexpected archive digest for $name"
+            }
+          }
+          $kit = Join-Path $env:RUNNER_TEMP wheelhouse
+          Expand-Archive -LiteralPath releases/procurement-tracker-win64-py312-wheels.zip -DestinationPath $kit
+          # Start test servers with the native interpreter so their process handles own the project locks.
+          $interpreter = (Resolve-Path -LiteralPath (Join-Path $env:pythonLocation 'python.exe')).Path
+          "PYTHON=$interpreter" >> $env:GITHUB_ENV
+          & $interpreter -m pip --isolated --disable-pip-version-check install --force-reinstall --no-cache-dir --no-index --only-binary=:all: --require-hashes --find-links "$kit/wheels" -r "$kit/requirements-win64-py312.txt"
+
+      - name: Check installed requirements
+        run: '& $env:PYTHON -m pip check'
+
+      - name: Run unit and independent HTTP tests
+        run: '& $env:PYTHON -m unittest discover -s tests -p "*test*.py" -v'
+
+      - name: Verify both released applications and project migration
+        run: '& $env:PYTHON tests/independent_release.py'
+
+      - name: Check JavaScript syntax
+        shell: pwsh
+        run: |
+          foreach ($file in Get-ChildItem web,tools,tests -File -Recurse -Include '*.js','*.mjs','*.cjs') {
+            node --check $file.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Test excerpt proposals
+        run: node --test tests/proposals.test.mjs
+
+      - name: Install Playwright and its Chromium browser
+        shell: pwsh
+        run: |
+          $prefix = Join-Path $env:RUNNER_TEMP browser-tools
+          npm install --prefix "$prefix" --ignore-scripts --no-package-lock --no-audit --no-fund playwright@1.56.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $module = Join-Path $prefix 'node_modules/playwright'
+          "PLAYWRIGHT_MODULE=$module" >> $env:GITHUB_ENV
+          node "$module/cli.js" install chromium
+
+      - name: Exercise the working interface
+        run: node tools/verify_ui.cjs
+
+      - name: Exercise the v0.1.0 tracking archive
+        run: node tools/verify_tracking.cjs

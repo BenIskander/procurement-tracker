@@ -56,16 +56,23 @@ def inputs(version):
 
 
 def main():
+    release = (ROOT/"VERSION").read_text(encoding="utf-8").strip()
     if "--refresh-examples" in sys.argv or not (ROOT/"samples/reports/updated-procurement.xlsx").is_file():
         make_examples()
     folder=ROOT/"releases"
     folder.mkdir(exist_ok=True)
     checksums=[]
-    for version in (1,2):
-        name=f"procurement-tracker-0.{version}.0"
+    builds = [("0.1.0",1), ("0.2.0",2)] if release == "0.2.0" else [(release,2)]
+    for release_name,version in builds:
+        name=f"procurement-tracker-{release_name}"
         dest=folder/(name+".zip")
+        files=inputs(version)
+        files["VERSION"]=(release_name+"\n").encode()
+        if release_name == release and (ROOT/"CHANGELOG.md").is_file():
+            files["CHANGELOG.md"]=(ROOT/"CHANGELOG.md").read_bytes()
+            files["releases/SHA256SUMS.txt"]=(folder/"SHA256SUMS.txt").read_bytes()
         with ZipFile(dest.with_suffix(".tmp"),"w") as archive:
-            for path,data in sorted(inputs(version).items()):
+            for path,data in sorted(files.items()):
                 info=ZipInfo(name+"/"+path,date_time=(2026,12,17,0,0,0))
                 archive.writestr(info,data,compress_type=ZIP_DEFLATED)
         dest.with_suffix(".tmp").replace(dest)
@@ -74,7 +81,8 @@ def main():
     wheels = folder/"procurement-tracker-win64-py312-wheels.zip"
     if wheels.is_file():
         checksums.append(hashlib.sha256(wheels.read_bytes()).hexdigest()+"  "+wheels.name)
-    (folder/"SHA256SUMS.txt").write_text("\n".join(checksums)+"\n",encoding="ascii")
+    manifest = "SHA256SUMS.txt" if release == "0.2.0" else f"SHA256SUMS-{release}.txt"
+    (folder/manifest).write_text("\n".join(checksums)+"\n",encoding="ascii")
 
 
 if __name__=="__main__":

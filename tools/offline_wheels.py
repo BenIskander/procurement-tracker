@@ -164,9 +164,9 @@ def smoke(root):
         folder = f"procurement-tracker-{release}"
         with ZipFile(KIT.parent / (folder + ".zip")) as archive:
             archive.extractall(root)
-        command = [sys.executable, "-E", "-s", "-B", "app.py", "--port", "0",
+        command = [sys.executable, "-E", "-s", "-B", str(ROOT/"tools/test_server.py"), "app.py", "--port", "0",
                    "--data-dir", str(root / f"data-{release}"), "--no-browser"]
-        proc = subprocess.Popen(command, cwd=root / folder, stdout=subprocess.PIPE, text=True)
+        proc = subprocess.Popen(command, cwd=root / folder, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         try:
             match = re.search(r"http://127.0.0.1:[0-9]+", proc.stdout.readline())
             if not match:
@@ -200,7 +200,7 @@ def smoke(root):
                     assert Image.open(io.BytesIO(png.getvalue())).size == raster.size
                     print(f"{len(pdf)} review pages, rendered {raster.size} pixels")
         finally:
-            proc.terminate()
+            proc.stdin.close()
             proc.wait(timeout=8)
             proc.stdout.close()
 

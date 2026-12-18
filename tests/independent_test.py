@@ -45,8 +45,8 @@ def enc(raw):
 
 class ReleaseClient:
     def __init__(self, root, directory):
-        self.server = subprocess.Popen([sys.executable, "-B", str(root/"app.py"), "--port","0",
-            "--no-browser","--data-dir",str(directory)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        self.server = subprocess.Popen([sys.executable, "-B", str(ROOT/"tools/test_server.py"), str(root/"app.py"), "--port","0",
+            "--no-browser","--data-dir",str(directory)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             env={**os.environ,"PYTHONIOENCODING":"utf-8"}, text=True, encoding="utf-8")
         line = self.server.stdout.readline()
         if "127.0.0.1:" not in line:
@@ -81,7 +81,7 @@ class ReleaseClient:
         return self.call("/api/" + route + "?" + urlencode(dict(project=self.project["id"]) | query))
 
     def close(self):
-        self.server.terminate()
+        self.server.stdin.close()
         self.server.wait(timeout=10)
         self.server.stdout.close()
 

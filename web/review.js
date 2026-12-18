@@ -92,12 +92,19 @@ function citationButton(ctx, c, citations) {
     " · " +
     ctx.esc(c.revision || "") +
     " · p. " +
-    Number(c.page) +
+    ctx.esc(c.page) +
     "</button>"
   );
 }
 
-function viewer(ctx, documentId, page = 1, excerpt = "", back = null, citedPage = page) {
+function viewer(
+  ctx,
+  documentId,
+  page = 1,
+  excerpt = "",
+  back = null,
+  citedPage = page,
+) {
   const d = project(ctx).documents.find((d) => d.id === documentId);
   if (!d) throw new Error("This source document is unavailable.");
   const pg = d.pages.find((p) => p.number === Number(page)) || d.pages[0];
@@ -122,9 +129,9 @@ function viewer(ctx, documentId, page = 1, excerpt = "", back = null, citedPage 
     '<div class="rv-bar">' +
       (back ? helperBtn("back", "← Back") : "") +
       '<a class="rv-link" target="_blank" rel="noopener" href="' +
-      source +
+      E(source) +
       '">Open PDF at page ' +
-      pg.number +
+      E(pg.number) +
       " ↗</a></div><h3>" +
       E(d.title) +
       "</h3><p>" +
@@ -138,27 +145,35 @@ function viewer(ctx, documentId, page = 1, excerpt = "", back = null, citedPage 
         .map(
           (p) =>
             '<option value="' +
-            p.number +
+            E(p.number) +
             '" ' +
             (p.number === pg.number ? "selected" : "") +
             ">" +
-            p.number +
+            E(p.number) +
             " of " +
-            d.pages.length +
+            E(d.pages.length) +
             "</option>",
         )
         .join("") +
       "</select></label>" +
-      (pg.number === citedPage && excerpt ? "<blockquote>" + E(excerpt) + "</blockquote>" : "") +
+      (pg.number === citedPage && excerpt
+        ? "<blockquote>" + E(excerpt) + "</blockquote>"
+        : "") +
       '<div class="rv-view"><div><h4>Indexed page · ' +
       E(pg.method) +
       "</h4><pre>" +
       indexText +
-      '</pre></div><div><h4>Original page · ' + pg.number + '</h4>' +
-      '<img class="rv-original-page" alt="' + E(d.title + ", revision " + d.revision + ", page " + pg.number) +
+      "</pre></div><div><h4>Original page · " +
+      E(pg.number) +
+      "</h4>" +
+      '<img class="rv-original-page" alt="' +
+      E(d.title + ", revision " + d.revision + ", page " + pg.number) +
       '"><p class="rv-page-fallback" hidden role="status">The page preview is unavailable. ' +
-      '<a target="_blank" rel="noopener" href="' + source + '">Open the original PDF at page ' +
-      pg.number + '</a>.</p></div></div>',
+      '<a target="_blank" rel="noopener" href="' +
+      E(source) +
+      '">Open the original PDF at page ' +
+      E(pg.number) +
+      "</a>.</p></div></div>",
   );
   const image = by(".rv-original-page");
   const fallback = by(".rv-page-fallback");
@@ -166,7 +181,13 @@ function viewer(ctx, documentId, page = 1, excerpt = "", back = null, citedPage 
     image.hidden = true;
     fallback.hidden = false;
   };
-  image.src = "/api/page?" + new URLSearchParams({project: project(ctx).id, id: d.id, page: pg.number});
+  image.src =
+    "/api/page?" +
+    new URLSearchParams({
+      project: project(ctx).id,
+      id: d.id,
+      page: pg.number,
+    });
   if (back) onClick('[data-do="back"]', back);
   by("#rvPage").onchange = (e) =>
     viewer(ctx, d.id, Number(e.target.value), excerpt, back, citedPage);
@@ -204,7 +225,7 @@ export function openDocuments(ctx, itemId = "") {
             " · " +
             E(d.revision) +
             " · " +
-            d.pages.length +
+            E(d.pages.length) +
             " pages" +
             (unread ? " · " + unread + " unreadable" : "") +
             '</small></div><div class="rv-bar"><button data-view="' +
@@ -283,151 +304,201 @@ function palette(result) {
       ? "match"
       : "pending";
 }
+
+function paneSizes(container, projectId) {
+  const key = "procurement-tracker:review-panes:" + projectId;
+  let widths = [22, 29];
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (
+      Array.isArray(saved) &&
+      saved.length === 2 &&
+      saved.every((n) => Number.isFinite(n))
+    )
+      widths = saved;
+  } catch {}
+  const handles = [...container.querySelectorAll("[role=separator]")];
+  function apply() {
+    widths = widths.map((v) => Math.max(16, Math.min(36, v)));
+    container.style.setProperty("--findings-width", widths[0] + "%");
+    container.style.setProperty("--comparison-width", widths[1] + "%");
+    handles.forEach((el, i) =>
+      el.setAttribute("aria-valuenow", String(Math.round(widths[i]))),
+    );
+  }
+  function save() {
+    try {
+      localStorage.setItem(key, JSON.stringify(widths));
+    } catch {}
+  }
+  for (const [idx, el] of handles.entries()) {
+    let drag = null;
+    el.onpointerdown = (e) => {
+      if (e.button !== 0) return;
+      drag = { x: e.clientX, width: widths[idx] };
+      el.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    };
+    el.onpointermove = (e) => {
+      if (!drag) return;
+      widths[idx] =
+        drag.width +
+        ((idx === 0 ? 1 : -1) * (e.clientX - drag.x) * 100) /
+          container.clientWidth;
+      apply();
+    };
+    el.onlostpointercapture = () => {
+      drag = null;
+      save();
+    };
+    el.onkeydown = (e) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+      e.preventDefault();
+      widths[idx] =
+        e.key === "Home"
+          ? 16
+          : e.key === "End"
+            ? 36
+            : widths[idx] +
+              (idx === 0 ? 1 : -1) * (e.key === "ArrowRight" ? 2 : -2);
+      apply();
+      save();
+    };
+  }
+  apply();
+}
+function reviewSource(ctx, citation, displayPage) {
+  const pane = by(".rv-source"),
+    d = project(ctx).documents.find((doc) => doc.id === citation?.documentId),
+    E = ctx.esc;
+  if (!d || !d.pages.length) {
+    pane.innerHTML =
+      '<h4>Source document</h4><p class="rv-muted">Choose a cited requirement or product source to read its page.</p>';
+    return;
+  }
+  const pg =
+    d.pages.find((p) => p.number === Number(displayPage || citation.page)) ||
+    d.pages[0];
+  const excerpt = pg.number === citation.page ? citation.excerpt : "",
+    text = pg.text || "",
+    ix = excerpt ? text.indexOf(excerpt) : -1;
+  const highlighted =
+    ix >= 0
+      ? E(text.slice(0, ix)) +
+        "<mark>" +
+        E(excerpt) +
+        "</mark>" +
+        E(text.slice(ix + excerpt.length))
+      : E(text || "No readable text on this page.");
+  const src = link(ctx, d, pg.number);
+  pane.innerHTML = `<header class="rv-source-head"><div class="rv-kicker">Source document</div><h4>${E(d.title)}</h4><small>${E(d.kind)} · Rev ${E(d.revision)} · ${E(pg.method)}</small></header><div class="rv-controls"><label>Page <select id="rvPage">${d.pages.map((p) => `<option value="${E(p.number)}" ${p.number === pg.number ? "selected" : ""}>${E(p.number)} / ${E(d.pages.length)}</option>`).join("")}</select></label><label>Zoom <select id="rvZoom"><option value="100">Fit width</option><option value="125">125%</option><option value="160">160%</option><option value="200">200%</option></select></label><a class="rv-link" href="${E(src)}" target="_blank" rel="noopener">Original PDF ↗</a></div><div class="rv-paper" tabindex="0" aria-label="Original PDF page"><img class="rv-original-page" alt="${E(d.title + ", revision " + d.revision + ", page " + pg.number)}"><p class="rv-page-fallback" hidden role="status">Page preview unavailable. <a href="${E(src)}" target="_blank" rel="noopener">Open the original PDF</a>.</p></div>${excerpt ? `<blockquote><span>Supporting excerpt</span>${E(excerpt)}</blockquote>` : ""}<details class="rv-index"><summary>Indexed page text</summary><pre>${highlighted}</pre></details>`;
+  const img = pane.querySelector("img");
+  img.onerror = () => {
+    img.hidden = true;
+    pane.querySelector(".rv-page-fallback").hidden = false;
+  };
+  img.src =
+    "/api/page?" +
+    new URLSearchParams({
+      project: project(ctx).id,
+      id: d.id,
+      page: pg.number,
+    });
+  by("#rvPage").onchange = (e) => {
+    reviewSource(ctx, citation, Number(e.target.value));
+    by("#rvPage").focus({ preventScroll: true });
+  };
+  by("#rvZoom").onchange = (e) => (img.style.width = e.target.value + "%");
+}
+
 export function openReview(ctx, itemId) {
   const p = project(ctx),
     item = findItem(ctx, itemId),
     r = item?.review,
-    E = ctx.esc,
-    citations = [];
-  if (!item || !r) return;
-  const cite = (c) => citationButton(ctx, c, citations);
-  const finding = (f) =>
-    '<tr><th scope="row">' +
-    E(f.key) +
-    "</th><td>" +
-    E(f.required) +
-    cite(f.requirementCitation) +
-    "</td><td>" +
-    E(f.submitted || "—") +
-    (f.productModel
-      ? "<small>" +
-        E(f.productModel) +
-        (f.productSelected ? " · selected" : " · outside selected evidence") +
-        "</small>"
-      : "") +
-    (f.sourceStatement ? "<small>Manufacturer statement</small>" : "") +
-    cite(f.productCitation) +
-    '</td><td><b class="rv-result ' +
-    palette(f.result) +
-    '">' +
-    E(f.result) +
-    "</b><p>" +
-    E(f.explanation) +
-    "</p>" +
-    (f.recheck
-      ? '<button type="button" data-edit="' +
-        E(f.id) +
-        '" data-coll="requirements">Recheck cited evidence</button>'
-      : "") +
-    (f.relatedCitations || []).map(cite).join("") +
-    "</td></tr>";
-  const decisions = (r.decisions || [])
-    .map(
-      (d) =>
-        "<article><strong>" +
-        E(d.decision) +
-        "</strong> · " +
-        E(d.reviewer) +
-        " · " +
-        E(d.date) +
-        (d.recheck
-          ? ' <b class="rv-result pending">Recheck required</b>'
-          : "") +
-        "<p>" +
-        E(d.explanation) +
-        "</p>" +
-        cite(d.citation) +
-        "</article>",
-    )
-    .join("");
+    E = ctx.esc;
+  if (!r) return;
+  const refs = [];
+  const cite = (c) => citationButton(ctx, c, refs);
   const evidence = ["requirements", "characteristics"]
     .flatMap((coll) =>
       (p[coll] || [])
         .filter((v) => v.itemId === itemId)
         .map(
           (v) =>
-            "<article><span>" +
-            E(v.key) +
-            " · " +
-            E(v.value) +
-            " " +
-            E(v.unit || "") +
-            " <small>" +
-            (coll === "requirements" ? "Requirement" : "Product data") +
-            '</small></span><button data-edit="' +
-            E(v.id) +
-            '" data-coll="' +
-            coll +
-            '">Edit</button></article>',
+            `<article><span>${E(v.key)} · ${E(v.value)} ${E(v.unit)}<small>${coll === "requirements" ? "Requirement" : "Product data"}</small></span><button data-edit="${E(v.id)}" data-coll="${coll}">Edit</button></article>`,
         ),
+    )
+    .join("");
+  const decisions = () =>
+    r.decisions
+      .map(
+        (d) =>
+          `<article><strong>${E(d.decision)}</strong><small>${E(d.reviewer)} · ${E(d.date)}</small>${d.recheck ? '<b class="rv-result pending">Recheck required</b>' : ""}<p>${E(d.explanation)}</p>${cite(d.citation)}</article>`,
+      )
+      .join("");
+  const splitter = (label, id) =>
+    `<div class="rv-divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize ${label} pane" aria-controls="${id}" aria-valuemin="16" aria-valuemax="36" title="Drag or use arrow keys to resize"></div>`;
+  const findingButtons = r.findings
+    .map(
+      (f, i) =>
+        `<button class="rv-finding" data-finding="${i}"><span>${E(f.key)}</span><small class="rv-result ${palette(f.result)}">${E(f.result)}</small></button>`,
     )
     .join("");
   show(
     ctx,
-    "Product review",
-    '<div class="rv-kicker">' +
-      E(item.identifier) +
-      " / " +
-      E(item.spec || "Unassigned section") +
-      "</div><h3>" +
-      E(item.description) +
-      "</h3><p>" +
-      E(
-        [item.manufacturer, item.model, item.options]
-          .filter(Boolean)
-          .join(" · ") || "Submitted configuration is missing.",
-      ) +
-      "</p>" +
-      '<div class="rv-summary"><strong>' +
-      E(r.status) +
-      "</strong><span>" +
-      E(r.scope) +
-      "</span></div>" +
-      '<div class="rv-bar">' +
-      helperBtn("docs", "Applicable documents") +
-      helperBtn("req", "Add requirement") +
-      helperBtn("char", "Add product evidence") +
-      '<a class="rv-link" href="/api/export?' +
-      new URLSearchParams({ project: p.id, item: itemId, type: "review" }) +
-      '">Export review PDF ↓</a></div>' +
-      '<div class="rv-table"><table><thead><tr><th>Characteristic</th><th>Required</th><th>Submitted</th><th>Result &amp; evidence</th></tr></thead><tbody>' +
-      (r.findings.map(finding).join("") ||
-        '<tr><td colspan="4">Add a cited requirement and product evidence to begin checking this configuration.</td></tr>') +
-      "</tbody></table></div>" +
-      (r.unresolved.length
-        ? '<details class="rv-box" open><summary>Clarifications &amp; unresolved items (' +
-          r.unresolved.length +
-          ")</summary><ul>" +
-          r.unresolved.map((s) => "<li>" + E(s) + "</li>").join("") +
-          "</ul></details>"
-        : "") +
-      '<details class="rv-box"><summary>Recorded evidence</summary><div class="rv-docs">' +
-      (evidence || "No evidence recorded.") +
-      "</div></details>" +
-      '<section class="rv-box"><div class="rv-bar"><h4>Reviewer decisions</h4>' +
-      helperBtn("decision", "Record decision") +
-      "</div>" +
-      (decisions || '<p class="rv-muted">No reviewer decision recorded.</p>') +
-      "</section>",
+    "Submittal review",
+    `<header class="rv-title"><div><div class="rv-kicker">${E(item.identifier)} / ${E(item.spec || "Unassigned section")}</div><h3>${E(item.description)}</h3><small>${E([item.manufacturer, item.model, item.options].filter(Boolean).join(" · ") || "Submitted model unspecified")}</small></div><div><strong>${E(r.status)}</strong><small>${E(r.scope)}</small></div></header><div class="rv-bar rv-actions">${helperBtn("docs", "Applicable documents")}${helperBtn("req", "Add requirement")}${helperBtn("char", "Add product evidence")}<a class="rv-link" href="${E("/api/export?" + new URLSearchParams({ project: p.id, item: itemId, type: "review" }))}">Export review PDF ↓</a></div><div class="rv-pane-jumps"><button data-pane="findings">Findings</button><button data-pane="source">Source</button><button data-pane="comparison">Comparison</button></div><div class="rv-workspace"><section class="rv-findings" id="rvFindings" tabindex="-1" aria-label="Findings"><h4>Findings <span>${r.findings.length}</span></h4><div class="rv-finding-list">${findingButtons || "<p>Add a cited requirement to start.</p>"}</div></section>${splitter("findings", "rvFindings")}<section class="rv-source" id="rvSource" tabindex="-1" aria-label="Source document"></section>${splitter("comparison", "rvComparison")}<section class="rv-comparison" id="rvComparison" tabindex="-1" aria-label="Selected comparison"></section></div>`,
   );
-  onClick("[data-cite]", (el) => {
-    const c = citations[Number(el.dataset.cite)];
-    viewer(ctx, c.documentId, c.page, c.excerpt, () => openReview(ctx, itemId));
+  const compare = by(".rv-comparison"),
+    container = by(".rv-workspace");
+  const changed = (idx, focus = false) => {
+    refs.length = 0;
+    const f = r.findings[idx];
+    all("[data-finding]").forEach((btn, i) =>
+      btn.setAttribute("aria-pressed", String(i === idx)),
+    );
+    const side = (label, value, source) =>
+      `<section class="rv-value"><h5>${label}</h5><p>${E(value || "No cited value")}</p>${cite(source)}</section>`;
+    compare.innerHTML =
+      (f
+        ? `<header><div class="rv-kicker">Comparison</div><h4>${E(f.key)}</h4><span class="rv-result ${palette(f.result)}">${E(f.result)}</span></header>${side("Required characteristic", f.required, f.requirementCitation)}${side("Submitted characteristic", f.submitted, f.productCitation)}${f.productModel ? `<small>${E(f.productModel)} · ${f.productSelected ? "Selected configuration" : "Outside selected evidence"}</small>` : ""}${f.sourceStatement ? "<small>Manufacturer statement</small>" : ""}<p>${E(f.explanation)}</p>${(f.relatedCitations || []).map(cite).join("")}${f.clarification ? `<section class="rv-question"><h5>Clarification needed</h5><p>${E(f.clarification)}</p></section>` : ""}${f.recheck ? `<button data-edit="${E(f.id)}" data-coll="requirements">Recheck cited evidence</button>` : ""}`
+        : "<h4>Comparison</h4><p>No characteristic has been checked.</p>") +
+      `<section class="rv-box"><h4>Reviewer decisions</h4>${decisions() || '<p class="rv-muted">No reviewer decision recorded.</p>'}${helperBtn("decision", "Record decision")}</section><details class="rv-box"><summary>Recorded evidence</summary><div class="rv-docs">${evidence || "No evidence recorded."}</div></details>${r.unresolved.length ? `<details class="rv-box"><summary>All clarifications (${r.unresolved.length})</summary><ul>${r.unresolved.map((s) => "<li>" + E(s) + "</li>").join("")}</ul></details>` : ""}`;
+    onClick("[data-cite]", (el) => {
+      const c = refs[Number(el.dataset.cite)];
+      reviewSource(ctx, c);
+      by(".rv-source").focus({ preventScroll: true });
+      if (innerWidth <= 820)
+        by(".rv-source").scrollIntoView({ block: "start" });
+    });
+    onClick('[data-do="decision"]', () =>
+      editEvidence(ctx, itemId, "decisions"),
+    );
+    onClick("[data-edit]", (el) =>
+      editEvidence(
+        ctx,
+        itemId,
+        el.dataset.coll,
+        p[el.dataset.coll].find((v) => v.id === el.dataset.edit),
+      ),
+    );
+    reviewSource(ctx, f?.requirementCitation || f?.productCitation);
+    compare.scrollTop = 0;
+    if (focus) by(`[data-finding="${idx}"]`)?.focus({ preventScroll: true });
+  };
+  onClick("[data-finding]", (b) => changed(Number(b.dataset.finding), true));
+  onClick("[data-pane]", (b) => {
+    const el = by(".rv-" + b.dataset.pane);
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: "start" });
   });
   onClick('[data-do="docs"]', () => openDocuments(ctx, itemId));
   onClick('[data-do="req"]', () => editEvidence(ctx, itemId, "requirements"));
   onClick('[data-do="char"]', () =>
     editEvidence(ctx, itemId, "characteristics"),
   );
-  onClick('[data-do="decision"]', () => editEvidence(ctx, itemId, "decisions"));
-  onClick("[data-edit]", (el) =>
-    editEvidence(
-      ctx,
-      itemId,
-      el.dataset.coll,
-      p[el.dataset.coll].find((v) => v.id === el.dataset.edit),
-    ),
-  );
+  paneSizes(container, p.id);
+  changed(0);
 }
 function editEvidence(ctx, itemId, coll, v = {}) {
   const p = project(ctx),
@@ -584,7 +655,7 @@ function editEvidence(ctx, itemId, coll, v = {}) {
       '<div class="rv-bar"><strong>Indexed text · ' +
       E(page.method) +
       '</strong><a target="_blank" rel="noopener" href="' +
-      link(ctx, d, page.number) +
+      E(link(ctx, d, page.number)) +
       '">Read PDF ↗</a></div><pre tabindex="0">' +
       E(page.text || "No indexed text. Choose a readable revision.") +
       "</pre>" +
@@ -604,7 +675,7 @@ function editEvidence(ctx, itemId, coll, v = {}) {
           "<option " +
           (pg.number === page ? "selected" : "") +
           ">" +
-          pg.number +
+          E(pg.number) +
           "</option>",
       )
       .join("");
