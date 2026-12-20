@@ -1,0 +1,7 @@
+#!/bin/sh
+# Repository-local hook. Set PYTHON to the native Python 3.12 interpreter.
+set -eu
+if [ -n "${PYTHON:-}" ]; then
+    exec "$PYTHON" tools/ci_validate.py --profile full --ensure
+fi
+exec python tools/ci_validate.py --profile full --ensure

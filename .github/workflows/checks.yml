@@ -15,16 +15,16 @@ jobs:
       PYTHONUTF8: "1"
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24)
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0 (Node 24)
         with:
           python-version: "3.12"
           architecture: x64
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 (Node 24)
         with:
           node-version: "24"
 
@@ -74,23 +74,6 @@ jobs:
           "PROCUREMENT_TESSERACT=$ocrFolder/tesseract.exe" >> $env:GITHUB_ENV
           "TESSDATA_PREFIX=$ocrFolder" >> $env:GITHUB_ENV
 
-      - name: Run unit and independent HTTP tests
-        run: '& $env:PYTHON -m unittest discover -s tests -p "*test*.py" -v'
-
-      - name: Verify both released applications and project migration
-        run: '& $env:PYTHON tests/independent_release.py'
-
-      - name: Check JavaScript syntax
-        shell: pwsh
-        run: |
-          foreach ($file in Get-ChildItem web,tools,tests -File -Recurse -Include '*.js','*.mjs','*.cjs') {
-            node --check $file.FullName
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-
-      - name: Test excerpt proposals
-        run: node --test tests/proposals.test.mjs
-
       - name: Install Playwright and its Chromium browser
         shell: pwsh
         run: |
@@ -101,14 +84,5 @@ jobs:
           "PLAYWRIGHT_MODULE=$module" >> $env:GITHUB_ENV
           node "$module/cli.js" install chromium
 
-      - name: Exercise the working interface
-        run: node tools/verify_ui.cjs
-
-      - name: Exercise plan reading and source highlights
-        run: node tools/verify_plan_ui.cjs
-
-      - name: Verify application processing with Python outbound access denied
-        run: '& $env:PYTHON tools/verify_plan_privacy.py --output "$env:RUNNER_TEMP/plan-privacy.json"'
-
-      - name: Exercise the v0.1.0 tracking archive
-        run: node tools/verify_tracking.cjs
+      - name: Run the shared full validation gate
+        run: '& $env:PYTHON tools/ci_validate.py --profile full --ensure'
