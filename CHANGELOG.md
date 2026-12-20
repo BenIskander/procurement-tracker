@@ -1,5 +1,14 @@
 # Release notes
 
+## v0.2.3 — Verified builds and release validation
+
+- Packages the shared local and hosted validation workflow, clean-source pre-push checks and release gates that require passing tests, matching source/artifact hashes and successful exact-commit GitHub checks.
+- Adds installable source and complete Windows x64 offline analysis downloads with verified dependencies and a complete SHA-256 manifest. Historical release assets remain unchanged.
+- Retains the graceful Windows test-server shutdown that resolved the venv launcher/file-lock race. That functional correction was already present in v0.2.2; v0.2.3 adds permanent regression coverage and packages the subsequent build and publication safeguards.
+- Preserves procurement calculations, document review, project format 2, saved notes, attachments, reviewer decisions and original source files.
+
+See the [v0.2.3 installation and upgrade verification](docs/RELEASE-0.2.3.md) and [CI/CD audit](docs/CI-CD-AUDIT.md).
+
 ## v0.2.2 — Plan reading and private local analysis
 
 - Added the versioned plan-reading skill and a source-grounded proposal workflow for drawings, specifications, bidding manuals and procurement requirements.

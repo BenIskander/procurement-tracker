@@ -4,16 +4,23 @@ Default operation is a dry run. Publication requires --publish and never replace
 an existing release, asset or tag.
 """
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
+import zipfile
 
 from ci_validate import ROOT, RECEIPT, clean_tree, digest, git, inspect_artifact, source_fingerprint
+from package_analysis import WHEEL_KIT_SHA256
+from verify_patch_upgrade import PREVIOUS_VERSION, PREVIOUS_SHA256, UPGRADE_CHECK
+from ci_guest import verify_guest_evidence
 
 REPOSITORY = "BenIskander/procurement-tracker"
+WHEEL_KIT = "procurement-tracker-win64-py312-wheels.zip"
 REQUIRED_CHECKS = {
     "Python syntax", "excerpt proposals", "unit and independent HTTP tests",
     "released application and migration checks", "procurement browser workflow",
@@ -43,16 +50,50 @@ def verify_runs(runs, revision):
     return latest
 
 
-def verify_assets(paths, data, root=ROOT):
+def verify_dependency_kit(path, root=ROOT):
+    if digest(path) != WHEEL_KIT_SHA256:
+        raise ValueError("The dependency kit differs from the immutable pinned release.")
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+        if len(names) != len(set(names)) or archive.testzip():
+            raise ValueError("The dependency kit has duplicate or damaged members.")
+        wheel_hashes = {}
+        for line in archive.read("WHEEL-SHA256SUMS.txt").decode("ascii").splitlines():
+            match = re.fullmatch(r"([0-9a-f]{64})  (wheels/[A-Za-z0-9_.-]+\.whl)", line)
+            if not match or match[2] in wheel_hashes:
+                raise ValueError("The dependency kit wheel manifest is invalid.")
+            wheel_hashes[match[2]] = match[1]
+        if set(wheel_hashes) != {name for name in names if name.endswith(".whl")}:
+            raise ValueError("The dependency kit wheel manifest is incomplete.")
+        for name, checksum in wheel_hashes.items():
+            with archive.open(name) as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != checksum:
+                    raise ValueError("A dependency wheel failed verification.")
+        pins = set((root / "requirements.txt").read_text(encoding="utf-8").splitlines()) - {""}
+        lock = archive.read("requirements-win64-py312.txt").decode("ascii").splitlines()
+        if {line.split(" --hash=", 1)[0] for line in lock} != pins or len(lock) != len(pins):
+            raise ValueError("The dependency kit does not match current requirements.")
+        if {line.rsplit("sha256:", 1)[-1] for line in lock} != set(wheel_hashes.values()):
+            raise ValueError("The dependency lock does not match the verified wheels.")
+
+
+def verify_assets(paths, data, root=ROOT, checksums=None):
     records = {record["sha256"]: record for record in data.get("artifacts", [])}
     if not paths:
         raise ValueError("Specify at least one tested candidate with --asset.")
     checked = []
+    names = [Path(raw).name.casefold() for raw in paths]
+    if len(names) != len(set(names)):
+        raise ValueError("Release asset basenames must be unique.")
     for raw in paths:
         path = Path(raw).resolve()
         if not path.is_file() or path.suffix.lower() != ".zip":
             raise ValueError("Release assets must be candidate ZIPs validated with --artifact.")
         checksum = digest(path)
+        if path.name == WHEEL_KIT:
+            verify_dependency_kit(path, root)
+            checked.append({"path": str(path), "sha256": checksum, "kind": "dependencies"})
+            continue
         record = records.get(checksum)
         if not record or record.get("sourceFingerprint") != data["sourceFingerprint"] or record.get("bytes") != path.stat().st_size:
             raise ValueError("Candidate has not passed installed-artifact validation: " + path.name)
@@ -60,6 +101,28 @@ def verify_assets(paths, data, root=ROOT):
         if record.get("kind") != kind:
             raise ValueError("Candidate type differs from its validation receipt.")
         checked.append({"path": str(path), "sha256": checksum, "kind": kind})
+    if checksums is not None:
+        manifest = Path(checksums).resolve()
+        version = (root / "VERSION").read_text().strip()
+        if manifest.name != f"SHA256SUMS-{version}.txt" or not manifest.is_file():
+            raise ValueError("Use the versioned release checksum manifest.")
+        if len(checked) != 3 or {entry["kind"] for entry in checked} != {"source", "offline", "dependencies"}:
+            raise ValueError("A stable release requires tested source and full offline applications plus the pinned dependency kit.")
+        if data.get("upgradeFrom") != {"version": PREVIOUS_VERSION, "sha256": PREVIOUS_SHA256} or not any(
+                check.get("name") == UPGRADE_CHECK and check.get("result") == "passed" for check in data.get("checks", [])):
+            raise ValueError("The stable release requires successful actual-predecessor upgrade validation.")
+        actual = {}
+        for line in manifest.read_text(encoding="ascii").splitlines():
+            match = re.fullmatch(r"([0-9a-f]{64})  ([A-Za-z0-9_.-]+\.zip)", line)
+            if not match or match[2] in actual:
+                raise ValueError("Release checksums contain invalid or duplicate entries.")
+            actual[match[2]] = match[1]
+        expected = {Path(entry["path"]).name: entry["sha256"] for entry in checked}
+        if actual != expected:
+            raise ValueError("Release checksums must cover exactly the three requested ZIP assets.")
+        checked.append({"path": str(manifest), "sha256": digest(manifest), "kind": "checksums"})
+    elif not any(entry["kind"] in ("source", "offline") for entry in checked):
+        raise ValueError("At least one installed application candidate is required.")
     return checked
 
 
@@ -72,6 +135,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--publish", action="store_true")
     parser.add_argument("--asset", action="append", required=True)
+    parser.add_argument("--checksums", type=Path, required=True, help="Versioned manifest covering exactly the source, full offline and immutable dependency ZIPs")
+    parser.add_argument("--guest-evidence", type=Path, required=True, help="Independent fresh Windows 11 install, upgrade and offline privacy acceptance")
     parser.add_argument("--receipt", type=Path, default=RECEIPT)
     parser.add_argument("--tag")
     parser.add_argument("--title")
@@ -86,7 +151,8 @@ def main():
         revision, tree, fingerprint = git("rev-parse", "HEAD"), git("rev-parse", "HEAD^{tree}"), source_fingerprint()
         data = json.loads(args.receipt.read_text(encoding="utf-8"))
         verify_receipt(data, revision, tree, fingerprint)
-        assets = verify_assets(args.asset, data, ROOT)
+        assets = verify_assets(args.asset, data, ROOT, args.checksums)
+        guest = verify_guest_evidence(args.guest_evidence, assets, ROOT)
         version = (ROOT / "VERSION").read_text().strip()
         tag = args.tag or "v" + version
         if tag != "v" + version:
@@ -104,7 +170,7 @@ def main():
         if any(entry["ref"] == "refs/tags/" + tag for entry in tags):
             raise ValueError("This tag already exists. Use a new version and preserve repository history.")
         result = {"mode": "publish" if args.publish else "dry run", "revision": revision,
-                  "tag": tag, "hostedChecks": hosted["url"], "assets": assets}
+                  "tag": tag, "hostedChecks": hosted["url"], "assets": assets, "guestEvidence": guest}
         print(json.dumps(result, indent=2), flush=True)
         if args.publish:
             if not args.notes_file or not args.notes_file.is_file():
@@ -113,6 +179,8 @@ def main():
                 raise ValueError("Source changed while preparing publication. Validate the completed revision again.")
             if any(digest(asset["path"]) != asset["sha256"] for asset in assets):
                 raise ValueError("A candidate changed while preparing publication. Validate it again.")
+            if verify_guest_evidence(args.guest_evidence, assets, ROOT) != guest:
+                raise ValueError("Guest acceptance changed while preparing publication.")
             command = [args.gh, "release", "create", tag, *[a["path"] for a in assets], "--repo", REPOSITORY,
                        "--target", revision, "--title", args.title or "Procurement Tracker " + version,
                        "--notes-file", str(args.notes_file.resolve())]

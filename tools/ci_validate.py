@@ -231,7 +231,7 @@ def validate_artifact(path, checks, env, root=ROOT):
             "kind": kind, "sourceFingerprint": source_fingerprint(root)}
 
 
-def validate(profile, artifacts, receipt=RECEIPT):
+def validate(profile, artifacts, receipt=RECEIPT, upgrade_from=None):
     checks = []
     started = time.monotonic()
     before = source_fingerprint()
@@ -279,6 +279,17 @@ def validate(profile, artifacts, receipt=RECEIPT):
             for name, command in steps:
                 run(name, command, snapshot, test_env, checks)
     verified = [validate_artifact(path, checks, env) for path in artifacts]
+    predecessor = None
+    if upgrade_from:
+        from verify_patch_upgrade import PREVIOUS_VERSION, PREVIOUS_SHA256, UPGRADE_CHECK
+        if profile != "full" or digest(upgrade_from) != PREVIOUS_SHA256:
+            raise ValueError("Upgrade evidence requires full validation and the pinned published predecessor.")
+        by_kind = {artifact["kind"]: artifact["path"] for artifact in verified}
+        if not {"source", "offline"}.issubset(by_kind):
+            raise ValueError("Upgrade validation requires both source and full offline artifacts.")
+        run(UPGRADE_CHECK, [sys.executable, "tools/verify_patch_upgrade.py", "--previous", str(Path(upgrade_from).resolve()),
+            "--source", by_kind["source"], "--offline", by_kind["offline"], "--output", str(receipt.parent / "upgrade.json")], ROOT, env, checks)
+        predecessor = {"version": PREVIOUS_VERSION, "sha256": PREVIOUS_SHA256}
     if source_fingerprint() != before:
         raise ValueError("Repository files changed during validation. Rerun against the completed changes.")
     result = {"schema": 1, "profile": profile, "revision": revision, "tree": git("rev-parse", "HEAD^{tree}"),
@@ -286,7 +297,7 @@ def validate(profile, artifacts, receipt=RECEIPT):
               "python": sys.version, "interpreter": str(Path(sys.executable).resolve()), "checks": checks,
               "node": node_version, "playwrightModule": env.get("PLAYWRIGHT_MODULE", "playwright"),
               "playwrightVersion": browser_version if profile == "full" else None,
-              "artifacts": verified, "seconds": round(time.monotonic() - started, 3)}
+              "artifacts": verified, "upgradeFrom": predecessor, "seconds": round(time.monotonic() - started, 3)}
     if profile == "full" and clean_tree():
         pending = receipt.with_suffix(".tmp")
         pending.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
@@ -302,6 +313,7 @@ def main():
     parser.add_argument("--profile", choices=("quick", "full"), default="full")
     parser.add_argument("--artifact", action="append", default=[], help="Validate a newly built candidate, including source identity and real installed behavior")
     parser.add_argument("--receipt", default=str(RECEIPT))
+    parser.add_argument("--upgrade-from", type=Path, help="Run persisted-data and backup upgrade checks from the actual pinned previous stable release")
     parser.add_argument("--ensure", action="store_true", help="Require clean committed source; reuse only its matching successful full receipt")
     args = parser.parse_args()
     try:
@@ -309,7 +321,7 @@ def main():
             require_clean_source()
             if args.profile != "full":
                 raise ValueError("A push requires full validation.")
-            if Path(args.receipt).is_file() and not args.artifact:
+            if Path(args.receipt).is_file() and not args.artifact and not args.upgrade_from:
                 from ci_release import verify_receipt
                 try:
                     data = json.loads(Path(args.receipt).read_text(encoding="utf-8"))
@@ -321,7 +333,7 @@ def main():
                 else:
                     print("Full validation already passed for this exact clean committed revision.")
                     return
-        validate(args.profile, args.artifact, args.receipt)
+        validate(args.profile, args.artifact, args.receipt, args.upgrade_from)
         if args.ensure and not Path(args.receipt).is_file():
             raise ValueError("The push has no clean committed full validation receipt.")
     except (ValueError, OSError, subprocess.CalledProcessError, importlib.metadata.PackageNotFoundError) as exc:

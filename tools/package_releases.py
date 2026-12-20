@@ -47,7 +47,7 @@ def inputs(version):
         if (ROOT/"docs/screenshots/tracking-v0.1.png").is_file():
             files["docs/screenshots/tracking-v0.1.png"]=(ROOT/"docs/screenshots/tracking-v0.1.png").read_bytes()
     else:
-        for name in ("README.md","CONTRACT.md","ROADMAP.md","requirements-verify.txt",".gitignore","AGENTS.md",".githooks/pre-push"):
+        for name in ("README.md","CONTRACT.md","ROADMAP.md","requirements-verify.txt",".gitignore","AGENTS.md",".githooks/pre-push","docs/version.svg"):
             files[name]=(ROOT/name).read_bytes()
         for directory in ("tracker","tools","web","samples","tests","docs","skills","config","licenses"):
             for path in (ROOT/directory).rglob("*"):

@@ -12,12 +12,75 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from ci_release import REQUIRED_CHECKS, verify_assets, verify_receipt, verify_runs
+from ci_release import REQUIRED_CHECKS, verify_assets, verify_receipt, verify_runs, verify_dependency_kit
+from verify_patch_upgrade import PREVIOUS_VERSION, PREVIOUS_SHA256, UPGRADE_CHECK
 import ci_release
 from ci_validate import digest, inspect_artifact, require_clean_source
 
 
 class ReleaseGateTests(unittest.TestCase):
+    def test_stable_asset_manifest_and_predecessor_evidence_are_required(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "VERSION").write_text("1.2.3\n")
+            paths = [root / name for name in ("source.zip", "offline.zip", ci_release.WHEEL_KIT)]
+            for path in paths:
+                path.write_bytes(path.name.encode())
+            records = [{"sha256": digest(path), "bytes": path.stat().st_size, "kind": kind, "sourceFingerprint": "source"}
+                       for path, kind in zip(paths, ("source", "offline"))]
+            data = self.receipt() | {"artifacts": records, "upgradeFrom": {"version": PREVIOUS_VERSION, "sha256": PREVIOUS_SHA256}}
+            data["checks"].append({"name": UPGRADE_CHECK, "result": "passed"})
+            manifest = root / "SHA256SUMS-1.2.3.txt"
+            valid = "".join(digest(path) + "  " + path.name + "\n" for path in paths)
+            def inspect(path, _root):
+                return ("source" if path.name == "source.zip" else "offline", "candidate/")
+            with patch.object(ci_release, "inspect_artifact", side_effect=inspect), patch.object(ci_release, "verify_dependency_kit"):
+                manifest.write_text(valid)
+                self.assertEqual([a["kind"] for a in verify_assets(paths, data, root, manifest)],
+                                 ["source", "offline", "dependencies", "checksums"])
+                for text in (valid + valid.splitlines()[0] + "\n", "\n".join(valid.splitlines()[:-1]) + "\n",
+                             valid + "0" * 64 + "  extra.zip\n", valid.replace(digest(paths[0]), "0" * 64)):
+                    with self.subTest(text=text), self.assertRaises(ValueError):
+                        manifest.write_text(text)
+                        verify_assets(paths, data, root, manifest)
+                manifest.write_text(valid)
+                for invalid in (data | {"upgradeFrom": None}, data | {"upgradeFrom": {"version": PREVIOUS_VERSION, "sha256": "old"}},
+                                data | {"checks": self.receipt()["checks"]}):
+                    with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "predecessor"):
+                        verify_assets(paths, invalid, root, manifest)
+                with self.assertRaisesRegex(ValueError, "unique"):
+                    verify_assets([*paths, paths[0]], data, root, manifest)
+                with self.assertRaisesRegex(ValueError, "stable release requires"):
+                    verify_assets(paths[:1], data, root, manifest)
+                with self.assertRaisesRegex(ValueError, "At least one"):
+                    verify_assets(paths[-1:], data, root)
+
+    def test_dependency_kit_pin_internal_manifest_and_requirements(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "requirements.txt").write_text("fictional==1.0\n")
+            kit = root / ci_release.WHEEL_KIT
+            wheel = b"fictional wheel contents"
+            checksum = hashlib.sha256(wheel).hexdigest()
+            def write(recorded):
+                with zipfile.ZipFile(kit, "w") as archive:
+                    archive.writestr("wheels/fictional-1.0-py3-none-any.whl", wheel)
+                    archive.writestr("WHEEL-SHA256SUMS.txt", recorded + "  wheels/fictional-1.0-py3-none-any.whl\n")
+                    archive.writestr("requirements-win64-py312.txt", "fictional==1.0 --hash=sha256:" + checksum + "\n")
+            write(checksum)
+            with patch.object(ci_release, "WHEEL_KIT_SHA256", digest(kit)):
+                verify_dependency_kit(kit, root)
+                kit.write_bytes(kit.read_bytes() + b"changed")
+                with self.assertRaisesRegex(ValueError, "immutable"):
+                    verify_dependency_kit(kit, root)
+            write("0" * 64)
+            with patch.object(ci_release, "WHEEL_KIT_SHA256", digest(kit)), self.assertRaisesRegex(ValueError, "wheel failed"):
+                verify_dependency_kit(kit, root)
+            write(checksum)
+            (root / "requirements.txt").write_text("fictional==2.0\n")
+            with patch.object(ci_release, "WHEEL_KIT_SHA256", digest(kit)), self.assertRaisesRegex(ValueError, "current requirements"):
+                verify_dependency_kit(kit, root)
+
     def test_push_requires_clean_committed_source(self):
         with patch("ci_validate.clean_tree", return_value=False), self.assertRaisesRegex(ValueError, "Commit"):
             require_clean_source()
@@ -181,12 +244,14 @@ class ReleaseGateTests(unittest.TestCase):
             def git_value(*args):
                 return {("branch", "--show-current"): "main", ("rev-parse", "HEAD"): "head", ("rev-parse", "HEAD^{tree}"): "tree"}[args]
             for publish in (False, True):
-                argv = ["ci_release.py", "--gh", "fictional-gh", "--receipt", str(receipt), "--asset", str(asset)]
+                argv = ["ci_release.py", "--gh", "fictional-gh", "--receipt", str(receipt), "--asset", str(asset),
+                        "--checksums", str(root / "SHA256SUMS-1.2.3.txt"), "--guest-evidence", str(root / "guest.json")]
                 if publish:
                     argv.extend(["--publish", "--notes-file", str(notes)])
                 with self.subTest(publish=publish), patch.object(ci_release, "ROOT", root), patch.object(ci_release, "clean_tree", return_value=True), \
                      patch.object(ci_release, "git", side_effect=git_value), patch.object(ci_release, "source_fingerprint", return_value="source"), \
                      patch.object(ci_release, "verify_assets", return_value=assets), \
+                     patch.object(ci_release, "verify_guest_evidence", return_value={"sha256": "guest"}), \
                      patch.object(ci_release, "gh_json", side_effect=[[hosted], {"object": {"sha": "head"}}, [], []]), \
                      patch.object(ci_release.subprocess, "run") as mutation, patch.object(sys, "argv", argv), patch("sys.stdout", new_callable=io.StringIO) as output:
                     ci_release.main()
