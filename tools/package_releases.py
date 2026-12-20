@@ -1,4 +1,5 @@
 """Build runnable source archives, example exports and a SHA-256 manifest."""
+import argparse
 import hashlib
 import json
 import sys
@@ -46,7 +47,7 @@ def inputs(version):
         if (ROOT/"docs/screenshots/tracking-v0.1.png").is_file():
             files["docs/screenshots/tracking-v0.1.png"]=(ROOT/"docs/screenshots/tracking-v0.1.png").read_bytes()
     else:
-        for name in ("README.md","CONTRACT.md","ROADMAP.md","requirements-verify.txt",".gitignore"):
+        for name in ("README.md","CONTRACT.md","ROADMAP.md","requirements-verify.txt",".gitignore","AGENTS.md",".githooks/pre-push"):
             files[name]=(ROOT/name).read_bytes()
         for directory in ("tracker","tools","web","samples","tests","docs","skills","config","licenses"):
             for path in (ROOT/directory).rglob("*"):
@@ -56,11 +57,15 @@ def inputs(version):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT / "releases", help="Candidate output directory; does not publish")
+    parser.add_argument("--refresh-examples", action="store_true")
+    args = parser.parse_args()
     release = (ROOT/"VERSION").read_text(encoding="utf-8").strip()
-    if "--refresh-examples" in sys.argv or not (ROOT/"samples/reports/updated-procurement.xlsx").is_file():
+    if args.refresh_examples or not (ROOT/"samples/reports/updated-procurement.xlsx").is_file():
         make_examples()
-    folder=ROOT/"releases"
-    folder.mkdir(exist_ok=True)
+    folder=args.output.resolve()
+    folder.mkdir(parents=True,exist_ok=True)
     checksums=[]
     builds = [("0.1.0",1), ("0.2.0",2)] if release == "0.2.0" else [(release,2)]
     for release_name,version in builds:
@@ -70,7 +75,7 @@ def main():
         files["VERSION"]=(release_name+"\n").encode()
         if release_name == release and (ROOT/"CHANGELOG.md").is_file():
             files["CHANGELOG.md"]=(ROOT/"CHANGELOG.md").read_bytes()
-            files["releases/SHA256SUMS.txt"]=(folder/"SHA256SUMS.txt").read_bytes()
+            files["releases/SHA256SUMS.txt"]=(ROOT/"releases/SHA256SUMS.txt").read_bytes()
         with ZipFile(dest.with_suffix(".tmp"),"w") as archive:
             for path,data in sorted(files.items()):
                 info=ZipInfo(name+"/"+path,date_time=(2026,12,18,0,0,0))
@@ -78,7 +83,7 @@ def main():
         dest.with_suffix(".tmp").replace(dest)
         checksums.append(hashlib.sha256(dest.read_bytes()).hexdigest()+"  "+dest.name)
         print(f"{dest.name}: {dest.stat().st_size:,} bytes")
-    wheels = folder/"procurement-tracker-win64-py312-wheels.zip"
+    wheels = ROOT/"releases/procurement-tracker-win64-py312-wheels.zip"
     if wheels.is_file():
         checksums.append(hashlib.sha256(wheels.read_bytes()).hexdigest()+"  "+wheels.name)
     manifest = "SHA256SUMS.txt" if release == "0.2.0" else f"SHA256SUMS-{release}.txt"

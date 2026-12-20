@@ -56,6 +56,10 @@ def core_files():
         "requirements-verify.txt",
         "CONTRACT.md",
         "ROADMAP.md",
+        "AGENTS.md",
+        ".gitignore",
+        ".gitattributes",
+        ".githooks/pre-push",
     ):
         path = ROOT / name
         if path.is_file():
@@ -111,7 +115,27 @@ def _install_wheels(files):
                     )
 
 
-def build(cache):
+def generated_files():
+    """Launcher and installation notes are part of the source-bound payload."""
+    files = {}
+    files["Start Offline.cmd"] = (
+        b"""@echo off\r\nsetlocal\r\ncd /d "%~dp0"\r\nset "PROCUREMENT_ANALYSIS_CACHE=%~dp0.local-analysis-cache"\r\nset "PROCUREMENT_TESSERACT=%~dp0.runtime\\ocr\\tesseract.exe"\r\nset "TESSDATA_PREFIX=%~dp0.runtime\\ocr"\r\n".runtime\\python\\python.exe" tools\\package_analysis.py --verify-installation\r\nif errorlevel 1 goto failed\r\nif not exist "%SystemRoot%\\System32\\msvcp140.dll" start /wait "" ".runtime\\prerequisites\\vc_redist.x64.exe" /install /passive /norestart\r\nif not exist "%SystemRoot%\\System32\\msvcp140.dll" goto failed\r\n".runtime\\python\\python.exe" tools\\model_setup.py install --existing "%~dp0analysis-assets"\r\nif errorlevel 1 goto failed\r\n".runtime\\python\\python.exe" app.py %*\r\nexit /b %errorlevel%\r\n:failed\r\necho The local installation did not finish. Read the message above and retry.\r\npause\r\nexit /b 1\r\n"""
+    )
+    files["OFFLINE-INSTALL.md"] = (
+        "# Local analysis package\n\nExtract this entire folder to a writable location and open **Start Offline.cmd**. "
+        "The package contains the application, CPython, Python libraries, local OCR and English data, "
+        "Qwen3-VL-2B-Instruct language weights, its vision projector and the pinned CPU runtime. "
+        "The first launch verifies the files and copies model assets into .local-analysis-cache. "
+        "If the Microsoft C++ x64 runtime is absent, the included signed Microsoft installer runs offline; Windows may request administrator credentials. "
+        "It does not fetch any installation files. Projects use the local project directory printed by the application.\n\n"
+        "Use Settings to start and stop inference or remove its cache. Removing a project uses a separate confirmed control. "
+        "Keep this installer folder to rebuild the cache offline. The included Python runtime supports Windows x64 only. "
+        "All component notices are in licenses/. See docs/LOCAL-MODEL.md for supported scope and measurements.\n"
+    ).encode()
+    return files
+
+
+def build(cache, output=None):
     manager = ModelManager(cache)
     if not manager._check_installed():
         raise ValueError("Install the model bundle before packaging.")
@@ -143,23 +167,10 @@ def build(cache):
             files[".runtime/prerequisites/" + artifact["filename"]] = (
                 manager.directory / "artifacts" / artifact["filename"]
             ).read_bytes()
-    files["Start Offline.cmd"] = (
-        b"""@echo off\r\nsetlocal\r\ncd /d "%~dp0"\r\nset "PROCUREMENT_ANALYSIS_CACHE=%~dp0.local-analysis-cache"\r\nset "PROCUREMENT_TESSERACT=%~dp0.runtime\\ocr\\tesseract.exe"\r\nset "TESSDATA_PREFIX=%~dp0.runtime\\ocr"\r\n".runtime\\python\\python.exe" tools\\package_analysis.py --verify-installation\r\nif errorlevel 1 goto failed\r\nif not exist "%SystemRoot%\\System32\\msvcp140.dll" start /wait "" ".runtime\\prerequisites\\vc_redist.x64.exe" /install /passive /norestart\r\nif not exist "%SystemRoot%\\System32\\msvcp140.dll" goto failed\r\n".runtime\\python\\python.exe" tools\\model_setup.py install --existing "%~dp0analysis-assets"\r\nif errorlevel 1 goto failed\r\n".runtime\\python\\python.exe" app.py %*\r\nexit /b %errorlevel%\r\n:failed\r\necho The local installation did not finish. Read the message above and retry.\r\npause\r\nexit /b 1\r\n"""
-    )
-    files["OFFLINE-INSTALL.md"] = (
-        "# Local analysis package\n\nExtract this entire folder to a writable location and open **Start Offline.cmd**. "
-        "The package contains the application, CPython, Python libraries, local OCR and English data, "
-        "Qwen3-VL-2B-Instruct language weights, its vision projector and the pinned CPU runtime. "
-        "The first launch verifies the files and copies model assets into .local-analysis-cache. "
-        "If the Microsoft C++ x64 runtime is absent, the included signed Microsoft installer runs offline; Windows may request administrator credentials. "
-        "It does not fetch any installation files. Projects use the local project directory printed by the application.\n\n"
-        "Use Settings to start and stop inference or remove its cache. Removing a project uses a separate confirmed control. "
-        "Keep this installer folder to rebuild the cache offline. The included Python runtime supports Windows x64 only. "
-        "All component notices are in licenses/. See docs/LOCAL-MODEL.md for supported scope and measurements.\n"
-    ).encode()
-    destination = ROOT / "releases" / ARCHIVE_NAME
+    files.update(generated_files())
+    destination = Path(output).resolve() if output is not None else ROOT / "releases" / ARCHIVE_NAME
     pending = destination.with_suffix(".zip.part")
-    destination.parent.mkdir(exist_ok=True)
+    destination.parent.mkdir(parents=True, exist_ok=True)
     hashes = {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
     try:
         with zipfile.ZipFile(pending, "w", allowZip64=True) as archive:
@@ -219,11 +230,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", default=str(ROOT / ".local-model"))
     parser.add_argument("--verify-installation", action="store_true")
+    parser.add_argument("--output", type=Path, help="Candidate ZIP path; does not publish")
     args = parser.parse_args()
     if args.verify_installation:
         verify_installation()
     else:
-        print(json.dumps(build(args.cache), indent=2))
+        print(json.dumps(build(args.cache, args.output), indent=2))
 
 
 if __name__ == "__main__":
