@@ -1,5 +1,17 @@
 # Offline installation on Windows x64
 
+Choose one installation from the [v0.2.3 downloads](https://github.com/BenIskander/procurement-tracker/releases/tag/v0.2.3). Download `SHA256SUMS-0.2.3.txt` with your ZIPs. In PowerShell, run `Get-FileHash -Algorithm SHA256 .\procurement-tracker*.zip` in the download folder. Check each filename and hash against the manifest before extracting.
+
+## Complete offline analysis
+
+1. Extract **procurement-tracker-local-analysis-win64.zip** into a short writable path. This edition includes Python, the libraries, English OCR, the vision model and the CPU runtime. It does not need the wheel kit.
+2. Open **Start Offline.cmd**. The launcher verifies the package and installs the bundled analysis files locally. If the Microsoft C++ runtime is missing, the included installer can require administrator credentials.
+3. Keep the console open while using the browser. Stop the server with Ctrl+C. Use the same launcher for later sessions.
+
+For existing projects, [back up and stop the old application first](RELEASE-0.2.3.md#upgrade-from-v022). Project backups and the model cache are separate.
+
+## Source ZIP and wheel kit
+
 Use the application source ZIP and the companion `procurement-tracker-win64-py312-wheels.zip` on a computer running 64-bit Windows and CPython 3.12 for AMD64. Install Python first with the standard `venv`, `ensurepip` and Python launcher components. Both archives can be transferred to the jobsite computer before installation.
 
 1. Extract the application ZIP and open PowerShell in the folder containing `app.py`.
@@ -23,10 +35,10 @@ For offline OCR, separately provision Tesseract and its English language data. T
 
 Build another kit from the matching licensed distributions with `python tools/offline_wheels.py`. The builder checks source file hashes against the installed distribution records. For Windows binaries that acquired a signature after installation, it recovers the recorded bytes in memory and requires an exact SHA-256 match before packaging.
 
-## Verification
+## Verification of the wheel kit
 
 The kit installed into a fresh Windows 11 x64 CPython 3.12.16 virtual environment using pip 26.3, isolated mode, disabled index and cache, wheel-only installation and required hashes. All seven packages resolved inside the virtual environment and `pip check` passed.
 
-Both extracted source releases launched their local HTTP service and opened the eight-item fictional project. Both returned the May 18 latest submission for AHU-01. Excel exports reopened with nine rows including headers. Both meeting PDFs reopened with two pages. The v0.2.0 review PDF reopened with the cited voltage comparison. PDFium rendered the first page and Pillow saved and reopened the 396 × 306 pixel PNG. The smoke test covers the rendering libraries. Recognizing text from scans also requires the separately installed Tesseract executable and language data.
+The v0.1.0 and v0.2.0 source releases launched their local HTTP service and opened the eight-item fictional project. Both returned the May 18 latest submission for AHU-01. Excel exports reopened with nine rows including headers. Both meeting PDFs reopened with two pages. The v0.2.0 review PDF reopened with the cited voltage comparison. PDFium rendered the first page and Pillow saved and reopened the 396 × 306 pixel PNG. The smoke test covers the rendering libraries. Recognizing text from scans also requires the separately installed Tesseract executable and language data.
 
-To repeat these checks in the repository, place the source archives and the companion kit in `releases/` and run `python tools/offline_wheels.py --verify`. The check uses a temporary virtual environment and data directory.
+See the [v0.2.3 verification record](RELEASE-0.2.3.md) for the current installations and upgrade checks. To repeat the historical checks in the repository, place the v0.1.0 and v0.2.0 source archives and the companion kit in `releases/` and run `python tools/offline_wheels.py --verify`. The check uses a temporary virtual environment and data directory.

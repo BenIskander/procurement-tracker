@@ -12,17 +12,30 @@ Each proposal includes id,tag,key,value,unit,operator,condition,submissionPhase 
 
 Citation sheetRevision and issueDate retain the confirmed printed identity separately from the original uploaded document revision label. Identity confirmation retains reviewer and timestamp. An explicit reviewer transcription retains originalExtraction, correctedCitation and dated transcriptions. It appends the reviewed line to the local index as Reviewer transcription evidence while preserving the original extracted line and source bytes.
 
-## Python interfaces
+## Analysis and background jobs
 
-- tracker/planreading.py owns deterministic extraction and proposal validation. analyze(document, all_documents=[], ocr=False, model=None) -> planReading. model optionally callable(image_png:bytes, context:dict) -> proposed structured records. get_region(document,page,bbox=None,highlight=None) -> PNG bytes. apply(project,op,payload) supports plan-identity {documentId,page,identity,confirmed:true}, plan-proposal {documentId,proposalId,status,itemId,corrections?}, plan-reanalyze done by lead. Accepted evidence is saved through review.mutate('evidence-save') and carries extended citation metadata. Refuse acceptance for unresolved identity, inactive source or unsupported/ungrounded values. Reanalysis preserves reviewer corrections and flags changed source/model assumptions.
-- tracker/local_model.py owns private local runtime installation/configuration, subprocess and complete image inference. ModelManager(cache_directory) supplies status(), install(existing_dir=None), start(), propose(image_png,context), stop(), clear_cache(confirm=True), pack_offline(destination). Only download during explicit install. Install uses pinned manifest hashes. Config and binaries live outside project JSON. Return process timing and working-set metrics without logging document input. Expose errors suitable for UI. Manager binds llama-server to 127.0.0.1 with ephemeral secret API key, no remote API, no web UI, no content logs. Settings reports exact readiness and required missing artifacts. Model specialist documents optional platform limits.
-- Lead wires document upload and plan-analyze/identity/proposal, source-region PNG endpoint, UI, skill and exports. Plan analysis runs after document-add for requirement sources; manual analysis can rerun on prior documents. Proposal review links to current item. Existing evidence functions preserve citation sheetId, revision, bbox and method when validated.
+[The application](../app.py) analyzes new requirement sources on upload. Submittals, manufacturer data and accepted deviations skip this automatic step. [Plan reading](../tracker/planreading.py) extracts proposals and checks them against the indexed text. [The model manager](../tracker/local_model.py) handles optional local image analysis.
 
-## API additions
+Include the current `projectId` and `revision` in each JSON POST as described in the [integration contract](../CONTRACT.md#interfaces). These operations return a **job object** with an `id` and `status`:
 
-POST plan-analyze {documentId,ocr?:bool,useModel?:bool} -> current project state. POST plan-identity, plan-proposal as above. GET /api/region?project=ID&id=DOC&page=N&bbox=l,t,r,b&highlight=... -> local PNG. GET /api/local-model -> local status, never project data. POST model-install {existingDirectory?:str,acceptDownload?:true}, model-start, model-stop, model-clear {confirm:true} operate local config. POST project-delete {confirm:true} deletes the selected project file and derived data only, then selects or creates another project. POST analysis-clear {documentId?,confirm:true} removes derived proposal data, retains accepted evidence with recheck. Original bytes stay within project backups unless project is explicitly deleted.
+| Operation | Additional fields |
+| --- | --- |
+| `POST /api/plan-analyze` | `documentId`, optional `ocr` and `useModel` booleans |
+| `POST /api/model-install` | `existingDirectory` for local files or `acceptDownload: true` for a download |
+| `POST /api/model-start` | None |
 
-plan-analyze and model setup return a job id. Poll GET /api/job?id=ID for queued/running/complete/failed status, current page/region message and elapsed seconds, then refresh the project after completion. A project changed during analysis requires a new run. plan-transcription accepts {documentId,proposalId,text,reviewer,confirmed:true}. Generic evidence edits redirect plan-owned requirements through the proposal workflow.
+Poll `GET /api/job?id=ID` while the status is `queued` or `running`. Read `message` for progress and `elapsedSeconds` when finished. On `complete`, refresh the project or read `GET /api/local-model`. On `failed`, inspect the message. If the project changed during analysis, refresh and rerun against the new revision. Only one background job can run at a time.
+
+## Evidence and review
+
+- `GET /api/region?project=ID&id=DOC&page=N` returns a local PNG. Optional `bbox` and `highlight` take comma-separated coordinates in the order described above.
+- `POST /api/plan-identity` requires `documentId`, `page`, the printed `identity` fields and `confirmed: true`. Record the reviewer and use an ISO issue date or the literal `not printed`.
+- `POST /api/plan-proposal` takes `documentId`, `proposalId`, `status` and optional `corrections`. Select an `itemId` for acceptance. Resolve the sheet identity and check the active source before accepting evidence. Edit plan-owned requirements through their proposals.
+- `POST /api/plan-transcription` takes `documentId`, `proposalId`, `text`, `reviewer` and `confirmed: true`. The original extraction remains available.
+
+## Local controls
+
+`model-stop` requests cancellation and stops local inference. `model-clear` removes the managed cache. `analysis-clear` removes derived analysis for one `documentId` or all documents if omitted, keeping accepted evidence for recheck. `project-delete` removes the selected project file, including embedded documents. These last three POST operations require `confirm: true`. Previously exported backups remain separate.
 
 ## Acceptance
 

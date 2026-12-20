@@ -30,7 +30,7 @@ Very deep Windows extraction paths can exceed the host's path-length limit.
    its console and stop the old application with Ctrl+C.
 2. Extract v0.2.3 into a separate folder. Keep the previous application and backup.
 3. Start the new edition with the same project directory using
-   `app.py --data-dir PATH`. Alternatively use the new application's confirmed
+   `python app.py --data-dir "PATH"` for the source edition or `& '.\Start Offline.cmd' --data-dir "PATH"` in PowerShell for the complete offline edition. Replace `PATH` with the directory from step 1. Alternatively use the new application's confirmed
    backup restore control, which creates a separate project copy.
 4. Inspect item notes, milestones, attachments, decisions and source citations
    before continuing project work. Only one server can own a data directory.
@@ -57,8 +57,7 @@ v0.2.2 project exercise both in-place upgrade and confirmed backup restore, with
 complete persisted data equality and byte-for-byte source preservation.
 
 An independent verifier checks the candidate packages and installation behavior.
-Measured results, artifact hashes, the tested commit and hosted workflow links
-are recorded in the release notes and pull request after those checks finish.
+See the [published results and checksum manifest](https://github.com/BenIskander/procurement-tracker/releases/tag/v0.2.3) and [release pull request](https://github.com/BenIskander/procurement-tracker/pull/4) for the tested changes.
 Private evidence, temporary projects, model caches and raw logs stay outside the
 published payloads. [Reproduction commands and release gates](../AGENTS.md)
 
