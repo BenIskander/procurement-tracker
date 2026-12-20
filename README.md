@@ -12,7 +12,9 @@ A local construction procurement register and submittal review desk for superint
 
 ## Run the application
 
-Unzip a release into its own folder. Windows users with a prepared Python environment can double-click **Start.cmd**. It detects a project virtual environment, a compatible installed Python, or the locally installed Codex Python runtime. The launcher opens the register in your browser. The terminal stays open while you work.
+For the **complete Windows x64 offline package**, extract the ZIP to a short writable path and run **Start Offline.cmd**. Python, English OCR and the optional vision model are included. See the [offline guide](docs/WINDOWS-OFFLINE.md) for checksums and prerequisites.
+
+For the **source ZIP**, extract it into its own folder. Windows users with a prepared Python environment can double-click **Start.cmd**. It detects a project virtual environment, a compatible installed Python, or the locally installed Codex Python runtime. The launcher opens the register in your browser. The terminal stays open while you work.
 
 For a fresh Windows installation, install Python 3.11 or later, open PowerShell in the extracted folder and run:
 
@@ -32,7 +34,7 @@ python3 -m venv .venv
 
 Dependency installation requires a package index or a local wheelhouse. After installation the application runs offline without an account. Open [the local dashboard](http://127.0.0.1:8765) if the browser does not open automatically. Press Ctrl+C in the terminal to close the server. Use `python app.py --port 8766 --data-dir ./my-projects --no-browser` to choose a different port and data folder.
 
-The optional offline wheel kit supports Windows x64 with CPython 3.12. It contains the unchanged pinned Python libraries. The complete offline analysis ZIP also includes Python, OCR and the optional model. [Offline installation guide](docs/WINDOWS-OFFLINE.md)
+For a source installation without internet, pair the source ZIP with the [Windows x64 CPython 3.12 wheel kit](docs/WINDOWS-OFFLINE.md#source-zip-and-wheel-kit).
 
 ## Field workflow
 

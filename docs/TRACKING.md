@@ -16,7 +16,7 @@ On macOS or Linux use `python3 -m venv .venv`, `.venv/bin/python -m pip install 
 
 ## Use the register
 
-![The tracking release procurement log](docs/screenshots/tracking-v0.1.png)
+![The tracking release procurement log](screenshots/tracking-v0.1.png)
 
 The application opens Alder Creek Fieldhouse, a fictional job with a fixed report date of June 1, 2026. Create a project in Project settings, then import your CSV or XLSX. Select a worksheet, header row and column mappings. The sample workbook uses Procurement log, header row 2. A preview shows additions, changes, rejected rows and corrections. Confirm to apply. Reimports match stable Tracker IDs or unique external item IDs; they retain notes and attachments. Original files remain downloadable.
 

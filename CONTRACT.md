@@ -11,16 +11,20 @@ Procurement Tracker runs a Python 3.11+ loopback HTTP service with a plain ES-mo
 
 ## Interfaces
 
-GET /api/state[?project=ID] → {projects:[{id,name}],project:<view incl computed items>,today,release}. Raw binary data omitted in views. GET /api/file?project=ID&id=ID → inline source PDF or attachment. POST /api/<op> JSON {projectId,revision,...} → state as above unless otherwise specified. Stale writes → 409. Error body {error}. GET /api/export?project=ID&type=xlsx|csv|meeting|review|backup&item=ID&trade=...&contractor=...&supplier=...&owner=...&flag=...&q=... . Review uses item. 
+Read `GET /api/state?project=ID` for the project view, project list, storage issues, report date and release. The view omits binary data. Fetch originals through `GET /api/file?project=ID&id=ID`. For an embedded PDF, append `#page=N` in the viewer.
 
-- project-new {name,number,location}; project-edit {name,number,location,settings}; item-save {item:{id?,...}}. Revision is the selected project's last-read revision.
-- import-preview {filename,data(base64),sheet?,header?(1-based),mapping?} → {sheets,sheet,header,headers,rows,mapping,fields,proposals,issues,...}. import-apply sends same payload plus explicit acceptance, recalculates server side. Scheduling specialist owns Python tracker/planning.py + tracker/importing.py and web/import.js, their tests. Functions schedule(item,settings,today:str)→dict; preview(project,payload) and apply_import(project,payload) mutate only in apply. UI export openImport(ctx).
-- Review specialist owns tracker/review.py, web/review.js, their tests and review-specific CSS. review_item(project,item)→dict; mutate(project,op,payload) handles document-add, document-active, evidence-save, evidence-delete, decision-add and additional review ops as documented. export openReview(ctx,itemId), openDocuments(ctx,itemId?). Embedded file viewer links /api/file…#page=N with excerpt visible. Review reports consume review_item. Source extraction can propose evidence, never authorize.
-- document-add accepts {title,kind,documentRevision,filename,data,itemId?,ocr?}. The operation envelope's integer revision is the concurrency check. document-link accepts {itemId,documentId,linked}. attachment-add accepts {itemId,filename,data}. Read retained source bytes through /api/file.
-- UI specialist owns web/index.html, web/style.css, web/app.js. ctx shared with plugins: {state,api(op,payload)→result,mutate(op,payload)→Promise after state refresh, modal(title,html),close(),esc(text),refresh(),toast(text),openItem(id)}. ctx.state returns current full state. Plugins mount modal HTML inside #modalBody. UI provides import, project edit/create, backup/restore confirmed (POST restore {backup:object,confirm:true} returns restored project as new copy), exports, editable item detail, filters, follow-ups and separated timing/review. Plugins are dynamic imports for release gating. For v0.1.0 release string do not show review controls. 
-- Lead owns storage, server/router, reports, sample generation, release profiles, README and integration. Independent verifier owns verification scripts/fixtures/results and exercises final release archives. No project documents leave localhost.
+Send JSON to `POST /api/<op>` with `projectId` and the last-read integer `revision`. A stale write returns HTTP 409. Refresh before retrying. Most writes return the updated state. Import previews, model operations and background jobs have separate responses.
 
-## Release gates
+- **Projects** — `project-new`, `project-edit` and `item-save` manage the register. `restore` takes a backup object and `confirm: true`, then creates a separate project copy.
+- **Imports** — `import-preview` reads the base64 file, sheet, header row and mapping without saving changes. `import-apply` recalculates the proposed changes before applying the confirmed import. See [import handling](tracker/importing.py) and [scheduling](tracker/planning.py).
+- **Evidence** — `document-add` takes a distinct `documentRevision` label. Use `document-link` for item applicability and `document-active` for revision status. [Review operations](tracker/review.py) handle evidence and decisions. The [plan-reading contract](docs/PLAN-READING-CONTRACT.md) covers analysis jobs, identity checks, transcription and proposal review.
+- **Exports** — Use `GET /api/export?project=ID&type=TYPE`. Register and meeting exports (`xlsx`, `csv`, `meeting`) accept filters. For `review`, supply `item=ID`. For `plan` or `plan-json`, supply `document=ID`. The `backup` response includes the entire stored project with original files.
+
+## Current verification
+
+The [v0.2.3 installation and upgrade record](docs/RELEASE-0.2.3.md) covers both editions, migration from v0.2.2, project recovery, OCR and offline analysis.
+
+## Historical release gates
 
 1. v0.1.0: boot fictional project, preview/map CSV and XLSX, reconcile stable ids, surface rejects/ambiguities, verify backward and remaining-stage arithmetic with independent expected values, save/reopen, confirmed recovery and exports including report context. Package standalone source and sample.
 2. v0.2.0: exact revision and model cited comparisons; covered, discrepant, uncertain and conflict cases; reviewer evidence and recheck when revisions/configuration change; no automatic ordering. PDF and spreadsheet independently reopened. Exercise UI, citation jumps and both zip contents; document measured results and limitations.
