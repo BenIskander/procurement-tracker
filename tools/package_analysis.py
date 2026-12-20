@@ -60,6 +60,7 @@ def core_files():
         ".gitignore",
         ".gitattributes",
         ".githooks/pre-push",
+        "docs/version.svg",
     ):
         path = ROOT / name
         if path.is_file():

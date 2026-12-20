@@ -1,8 +1,12 @@
 # Procurement Tracker
 
+[![Release v0.2.3](docs/version.svg)](https://github.com/BenIskander/procurement-tracker/releases/tag/v0.2.3)
+
 A local construction procurement register and submittal review desk for superintendents, project managers and procurement coordinators. Work from the register to follow up with suppliers, then open a finding to read its requirement, product evidence and reviewer decision alongside the source page.
 
-**Current release v0.2.2** · Maintained by Ben Iskander · MIT license · [Download a release](https://github.com/BenIskander/procurement-tracker/releases)
+**Current release v0.2.3** · Maintained by Ben Iskander · MIT license · [Release notes](https://github.com/BenIskander/procurement-tracker/releases/tag/v0.2.3)
+
+[Source application ZIP](https://github.com/BenIskander/procurement-tracker/releases/download/v0.2.3/procurement-tracker-0.2.3.zip) · [Complete Windows x64 offline analysis ZIP](https://github.com/BenIskander/procurement-tracker/releases/download/v0.2.3/procurement-tracker-local-analysis-win64.zip) · [Windows CPython 3.12 offline dependencies](https://github.com/BenIskander/procurement-tracker/releases/download/v0.2.3/procurement-tracker-win64-py312-wheels.zip) · [SHA-256 checksums](https://github.com/BenIskander/procurement-tracker/releases/download/v0.2.3/SHA256SUMS-0.2.3.txt)
 
 ![The Alder Creek procurement register with filters, column controls and written timing statuses](docs/screenshots/workspace/register.png)
 
@@ -28,7 +32,7 @@ python3 -m venv .venv
 
 Dependency installation requires a package index or a local wheelhouse. After installation the application runs offline without an account. Open [the local dashboard](http://127.0.0.1:8765) if the browser does not open automatically. Press Ctrl+C in the terminal to close the server. Use `python app.py --port 8766 --data-dir ./my-projects --no-browser` to choose a different port and data folder.
 
-An optional offline wheel kit is available for Windows x64 with CPython 3.12. It contains the pinned Python libraries for both releases. [Offline installation guide](docs/WINDOWS-OFFLINE.md)
+The optional offline wheel kit supports Windows x64 with CPython 3.12. It contains the unchanged pinned Python libraries. The complete offline analysis ZIP also includes Python, OCR and the optional model. [Offline installation guide](docs/WINDOWS-OFFLINE.md)
 
 ## Field workflow
 
@@ -79,6 +83,8 @@ The app shows the last save and refuses an edit based on a stale project revisio
 
 For an upgrade, download the v0.1 project backup, open v0.2, then restore the backup. Version 1 records retain their identifiers, notes, sources and milestones. Version 2 adds review collections. A current release can also open the earlier local format. Keep a backup before first saving from a newer release.
 
+To upgrade v0.2.2 to v0.2.3, export a project backup, stop the older application and extract the new release to a separate short path. Start it with the same project data directory, or restore the backup through the confirmed recovery screen. Project format 2 is unchanged. Keep the older application and backup until the newer installation opens your project and its source citations. [Verified upgrade procedure](docs/RELEASE-0.2.3.md)
+
 ## Repository and verification
 
 - [Five-minute demonstration](docs/DEMO.md)
@@ -90,4 +96,4 @@ For an upgrade, download the v0.1 project backup, open v0.2, then restore the ba
 - [Integration contract](CONTRACT.md)
 - [Release notes](CHANGELOG.md), [release packages](https://github.com/BenIskander/procurement-tracker/releases) and [license notices](THIRD-PARTY.md)
 
-Run `python -m unittest discover -s tests -p "*test*.py" -v` with the verification dependencies installed. See the verification report for the environment, optional OCR, independent document readers and browser instructions. To create release archives from the source checkout run `python tools/package_releases.py`.
+Run `python tools/ci_validate.py --profile full` with the verification environment from [AGENTS.md](AGENTS.md). It includes the unit, HTTP, browser, migration and local privacy checks. The [v0.2.3 verification record](docs/RELEASE-0.2.3.md) covers real extracted installations and upgrade preservation. Build new candidates in an ignored output directory as described in AGENTS.md; the release wrapper requires verified candidates and successful hosted checks before publishing.

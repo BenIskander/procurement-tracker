@@ -59,11 +59,12 @@ published source ZIPs or their manifests. Use private candidate output paths:
 ```
 
 After merging, use clean `main`, a new `VERSION` and reviewed release notes.
-Run full validation **with every candidate ZIP**, for example:
+Run full validation with both application ZIPs and the actual pinned previous
+stable source archive. Reuse the unchanged wheel kit byte for byte. For v0.2.3:
 
 ```powershell
-& $env:PYTHON tools/ci_validate.py --profile full --artifact .verify/candidates/procurement-tracker-VERSION.zip
-& $env:PYTHON tools/ci_release.py --asset .verify/candidates/procurement-tracker-VERSION.zip --gh PATH-TO-GH
+& $env:PYTHON tools/ci_validate.py --profile full --artifact .verify/release-v0.2.3/procurement-tracker-0.2.3.zip --artifact .verify/release-v0.2.3/procurement-tracker-local-analysis-win64.zip --upgrade-from releases/procurement-tracker-0.2.2.zip
+& $env:PYTHON tools/ci_release.py --asset .verify/release-v0.2.3/procurement-tracker-0.2.3.zip --asset .verify/release-v0.2.3/procurement-tracker-local-analysis-win64.zip --asset .verify/release-v0.2.3/procurement-tracker-win64-py312-wheels.zip --checksums .verify/release-v0.2.3/SHA256SUMS-0.2.3.txt --guest-evidence PATH-TO-INDEPENDENT-GUEST-ACCEPTANCE.json --gh PATH-TO-GH
 ```
 
 The first command reopens the real extracted application, Excel and PDF exports
@@ -73,6 +74,12 @@ verify the exact pinned runtime, OCR and language/vision components, install wit
 their embedded interpreter and run actual image-input inference and report
 generation under the existing outbound-denial harness. Set
 `PROCUREMENT_RELEASE_CACHE` when the build cache is outside `.local-model`.
+The upgrade check installs the immutable wheel kit into a fresh venv, creates a
+fictional project with the actual published v0.2.2 application and opens its
+unchanged persisted data with both new editions. It also checks confirmed backup
+restore, original files, notes, attachments, milestones, reviewer decisions,
+citations and independently reopened Excel/PDF exports. The full receipt records
+the verified predecessor hash and successful upgrade check.
 
 The release command defaults to a dry run. Add `--publish --notes-file FILE` only
 after reviewing its exact commit, successful hosted workflow and assets. The
@@ -80,6 +87,21 @@ gate requires the exact clean local/remote main SHA, a matching full receipt,
 tested artifact hashes and successful latest applicable hosted checks. It refuses
 existing tags/releases. Use this wrapper for publication, rather than direct
 `gh release create`, uploads, tag pushes or API calls that bypass its checks.
+The stable release accepts exactly three ZIPs: installed/tested source and full
+offline applications, and the immutable pinned dependency kit. `--checksums`
+must name the versioned SHA-256 manifest covering exactly those assets. The kit's
+outer pin, internal wheel hashes and requirement lock are verified. Duplicate
+asset basenames, extra/missing checksum entries and missing upgrade evidence
+block publication. Never pass the wheel kit as an executable `--artifact`.
+Stable publication also requires independent, hashed fresh Windows 11 guest
+evidence for source/full installation, actual v0.2.2 upgrade, reports/citations,
+preserved model/prior files and preboot network isolation with native negative
+controls and successful loopback inference. `tools/ci_guest.py` defines the
+required outcomes and case/configuration evidence schema. Evidence binds both
+current application ZIP hashes, version, source fingerprint and a committed tree
+identical to the publication tree. A merge commit with unchanged source is
+permitted. Failed, missing, stale or changed guest evidence blocks publication;
+acceptance files remain ignored and are not uploaded as application assets.
 
 For model/runtime/OCR changes, also run the complete manually referenced model
 benchmark and Windows `--firewall` privacy gate from `docs/LOCAL-MODEL.md`.
