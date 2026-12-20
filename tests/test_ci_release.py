@@ -87,6 +87,41 @@ class ReleaseGateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid root or member path"):
                 inspect_artifact(candidate, root)
 
+    def test_original_zip_names_are_checked_before_windows_normalization(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "VERSION").write_text("1.2.3\n")
+            candidate = root / "candidate.zip"
+            expected = {"VERSION": b"1.2.3\n", "app.py": b"application"}
+            with zipfile.ZipFile(candidate, "w") as archive:
+                for name, content in expected.items():
+                    archive.writestr("candidate/" + name, content)
+                archive.writestr("candidate/assets/", b"")
+            original = candidate.read_bytes()
+            replacements = (
+                (b"candidate/", b"candidate\\"),
+                (b"candidate/", b"c:ndidate/"),
+                (b"candidate/", b"/andidate/"),
+                (b"candidate/", b"candid/../"),
+                (b"candidate/", b"candida/./"),
+                (b"candidate/", b"candid//e/"),
+                (b"candidate/VERSION", b"candidate/VERSIO\0"),
+                (b"candidate/assets/", b"candidate\\assets/"),
+                (b"candidate/assets/", b"candidate/asset\0/"),
+            )
+            with patch("ci_validate.expected_payload", return_value=expected):
+                self.assertEqual(inspect_artifact(candidate, root), ("source", "candidate/"))
+                for before, after in replacements:
+                    with self.subTest(raw_name=after):
+                        self.assertEqual(len(before), len(after))
+                        # Editing real header bytes preserves raw names that
+                        # ZipInfo construction would normalize or truncate.
+                        candidate.write_bytes(original.replace(before, after))
+                        with zipfile.ZipFile(candidate) as archive:
+                            self.assertTrue(any(after.decode() in entry.orig_filename for entry in archive.infolist()))
+                        with self.assertRaisesRegex(ValueError, "invalid root or member path"):
+                            inspect_artifact(candidate, root)
+
     def test_extra_private_file_and_duplicate_member_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

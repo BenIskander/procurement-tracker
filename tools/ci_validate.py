@@ -161,14 +161,21 @@ def inspect_artifact(path, root=ROOT):
     path = Path(path).resolve()
     version = (root / "VERSION").read_text(encoding="utf-8").strip()
     with zipfile.ZipFile(path) as archive:
-        names = archive.namelist()
+        members = archive.infolist()
+        for member in members:
+            # Windows ZipInfo normalizes backslashes and truncates NULs in
+            # filename. Validate the original central-directory name first.
+            raw = member.orig_filename
+            canonical = raw[:-1] if raw.endswith("/") else raw
+            parsed = PurePosixPath(canonical)
+            if (not canonical or raw != member.filename or "\0" in raw or "\\" in raw or ":" in raw
+                    or parsed.is_absolute() or ".." in parsed.parts or parsed.as_posix() != canonical):
+                raise ValueError("The candidate archive has an invalid root or member path.")
+        names = [member.filename for member in members]
         if len(names) != len(set(names)):
             raise ValueError("The candidate contains duplicate ZIP members.")
         roots = {PurePosixPath(name).parts[0] for name in names}
-        if len(roots) != 1 or any(
-            PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts or "\\" in name
-            for name in names
-        ):
+        if len(roots) != 1:
             raise ValueError("The candidate archive has an invalid root or member path.")
         prefix = next(iter(roots)) + "/"
         if archive.read(prefix + "VERSION").decode("utf-8").strip() != version:
